@@ -163,7 +163,7 @@
       <div class="space-y-2.5">
         <div
           id="heroCarousel"
-          class="relative overflow-hidden rounded-2xl shadow-lg bg-royal-800/40 border border-white/15 aspect-[16/7] sm:aspect-[16/6]"
+          class="relative overflow-hidden rounded-2xl shadow-lg bg-royal-800/40 border border-white/15 aspect-[16/7]"
         >
           <div id="carouselTrack" class="flex h-full transition-transform duration-500 ease-in-out"></div>
 
@@ -455,6 +455,54 @@
             <input id="bannerImageInput" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-royal-50 file:text-royal-600 hover:file:bg-royal-100" />
           </div>
 
+          <!-- Panel Editor / Atur Ukuran & Posisi Gambar Banner -->
+          <div id="bannerCropperPanel" class="hidden space-y-3 bg-white border border-slate-200 rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-royal-700 flex items-center gap-1.5">
+                <i data-lucide="crop" class="w-3.5 h-3.5 text-vibrant-500"></i>
+                Atur Posisi & Ukuran Banner (16:7)
+              </span>
+              <button type="button" onclick="resetBannerCropper()" class="text-[11px] font-bold text-slate-500 hover:text-royal-600 transition">
+                Reset
+              </button>
+            </div>
+
+            <!-- Pratinjau Kanvas Interaktif (Bisa digeser langsung dengan mouse / sentuhan) -->
+            <div id="bannerCanvasWrap" class="relative w-full aspect-[16/7] rounded-xl overflow-hidden bg-royal-700 border border-slate-200 cursor-grab active:cursor-grabbing select-none touch-none">
+              <canvas id="bannerCropCanvas" class="w-full h-full block"></canvas>
+              <div class="pointer-events-none absolute bottom-1.5 right-2 px-2 py-0.5 rounded-full bg-black/45 text-white text-[10px] font-semibold backdrop-blur-sm">
+                Geser gambar untuk atur posisi
+              </div>
+            </div>
+
+            <!-- Pilihan Mode Fit -->
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btnFitCover" onclick="setBannerFitMode('cover')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-royal-600 text-white transition">
+                Penuh (Cover)
+              </button>
+              <button type="button" id="btnFitContain" onclick="setBannerFitMode('contain')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                Pas Utuh (Contain)
+              </button>
+            </div>
+
+            <!-- Slider Zoom & Posisi -->
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-500 w-14 shrink-0">Zoom</span>
+                <input id="bannerZoomRange" type="range" min="0.5" max="2.5" step="0.02" value="1" class="w-full accent-vibrant-500 h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+                <span id="bannerZoomVal" class="text-[10px] font-extrabold text-slate-700 w-9 text-right">100%</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-500 w-14 shrink-0">Kiri/Kanan</span>
+                <input id="bannerPosXRange" type="range" min="-400" max="400" step="2" value="0" class="w-full accent-royal-600 h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-500 w-14 shrink-0">Atas/Bawah</span>
+                <input id="bannerPosYRange" type="range" min="-300" max="300" step="2" value="0" class="w-full accent-royal-600 h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+              </div>
+            </div>
+          </div>
+
           <button type="submit" id="addBannerSubmitBtn" class="w-full py-2.5 rounded-xl bg-vibrant-500 hover:bg-vibrant-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition">
             + Tambah Banner ke Slideshow
           </button>
@@ -681,120 +729,115 @@
     let visiblePasswordIds = new Set();
     let svgUidCounter = 0;
 
+    // State editor/cropper gambar banner (resolusi ekspor 1280x560 = rasio 16:7)
+    const BANNER_EXPORT_W = 1280;
+    const BANNER_EXPORT_H = 560;
+    let bannerCropState = {
+      img: null,
+      fitMode: 'cover', // 'cover' | 'contain'
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      isDragging: false,
+      lastX: 0,
+      lastY: 0
+    };
+
     // =========================================================================
-    // 1. ASET IKON 3D SVG (TEMA ROYAL BLUE #2B3990 & VIBRANT ORANGE #F97316)
+    // 1. GENERATOR IKON 3D SVG (DIMENSI EKSPLISIT & ID GRADIEN UNIK)
     // =========================================================================
-    function get3DIconSVG(iconKey, sizePx = 46) {
+    function get3DIconSvg(iconKey, size = 44) {
       const uid = ++svgUidCounter;
-      const sz = Number(sizePx) || 46;
-      const svgAttrs = `width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;min-width:${sz}px;min-height:${sz}px;display:block;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"`;
+      const b1 = `blueGrad_${uid}`;
+      const o1 = `orangeGrad_${uid}`;
+      const s1 = `softGrad_${uid}`;
+
+      const defs = `
+        <defs>
+          <linearGradient id="${b1}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#4F63E7"/>
+            <stop offset="100%" stop-color="#2B3990"/>
+          </linearGradient>
+          <linearGradient id="${o1}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FB923C"/>
+            <stop offset="100%" stop-color="#EA580C"/>
+          </linearGradient>
+          <linearGradient id="${s1}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="100%" stop-color="#E0E7FF"/>
+          </linearGradient>
+        </defs>`;
 
       const icons = {
         'id-card-3d': `
-          <svg ${svgAttrs}>
-            <defs>
-              <linearGradient id="gb1_${uid}" x1="6" y1="14" x2="58" y2="52" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
-              </linearGradient>
-              <linearGradient id="go1_${uid}" x1="14" y1="23" x2="30" y2="41" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
-              </linearGradient>
-            </defs>
-            <rect x="6" y="14" width="52" height="38" rx="10" fill="url(#gb1_${uid})"/>
-            <rect x="10" y="18" width="44" height="30" rx="7" fill="#FFFFFF" fill-opacity="0.14"/>
-            <rect x="14" y="23" width="16" height="18" rx="5" fill="url(#go1_${uid})"/>
-            <circle cx="22" cy="29.5" r="3.5" fill="#FFFFFF"/>
-            <path d="M17.5 38C17.5 35.5 19.5 34 22 34C24.5 34 26.5 35.5 26.5 38" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
-            <rect x="34" y="25" width="16" height="3.5" rx="1.75" fill="#FFFFFF"/>
-            <rect x="34" y="32" width="12" height="3" rx="1.5" fill="#C7D2FE"/>
-            <rect x="34" y="38" width="9" height="3" rx="1.5" fill="#C7D2FE"/>
-            <rect x="25" y="9" width="14" height="7" rx="3.5" fill="#F97316"/>
+          <svg width="${size}" height="${size}" style="width:${size}px;height:${size}px;display:block;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            ${defs}
+            <rect x="6" y="14" width="52" height="38" rx="10" fill="url(#${b1})"/>
+            <rect x="10" y="18" width="44" height="30" rx="7" fill="url(#${s1})" fill-opacity="0.16"/>
+            <circle cx="22" cy="30" r="6" fill="url(#${o1})"/>
+            <path d="M13 43C13 38.8 17 36.5 22 36.5C27 36.5 31 38.8 31 43" fill="url(#${o1})"/>
+            <rect x="35" y="25" width="16" height="4" rx="2" fill="#FFFFFF"/>
+            <rect x="35" y="33" width="12" height="3.5" rx="1.75" fill="#C7D2FE"/>
+            <rect x="35" y="40" width="9" height="3.5" rx="1.75" fill="#C7D2FE"/>
+            <rect x="25" y="9" width="14" height="7" rx="3.5" fill="url(#${o1})"/>
           </svg>`,
         'calendar-3d': `
-          <svg ${svgAttrs}>
-            <defs>
-              <linearGradient id="gb2_${uid}" x1="8" y1="14" x2="56" y2="27" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#2B3990"/>
-              </linearGradient>
-            </defs>
-            <rect x="8" y="14" width="48" height="42" rx="11" fill="#E0E7FF"/>
-            <path d="M8 25C8 18.9249 12.9249 14 19 14H45C51.0751 14 56 18.9249 56 25V27H8V25Z" fill="url(#gb2_${uid})"/>
-            <rect x="19" y="8" width="6" height="11" rx="3" fill="#F97316"/>
-            <rect x="39" y="8" width="6" height="11" rx="3" fill="#F97316"/>
-            <rect x="15" y="33" width="9" height="7" rx="2.5" fill="#2B3990"/>
-            <rect x="27.5" y="33" width="9" height="7" rx="2.5" fill="#3B4CC0" fill-opacity="0.45"/>
-            <rect x="40" y="33" width="9" height="7" rx="2.5" fill="#3B4CC0" fill-opacity="0.45"/>
-            <rect x="15" y="43" width="9" height="7" rx="2.5" fill="#3B4CC0" fill-opacity="0.45"/>
-            <rect x="27.5" y="43" width="9" height="7" rx="2.5" fill="#F97316"/>
-            <rect x="40" y="43" width="9" height="7" rx="2.5" fill="#3B4CC0" fill-opacity="0.45"/>
+          <svg width="${size}" height="${size}" style="width:${size}px;height:${size}px;display:block;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            ${defs}
+            <rect x="8" y="13" width="48" height="42" rx="11" fill="url(#${s1})" stroke="#C7D2FE" stroke-width="2"/>
+            <path d="M8 24C8 17.9 12.9 13 19 13H45C51.1 13 56 17.9 56 24V27H8V24Z" fill="url(#${b1})"/>
+            <rect x="18" y="8" width="6" height="11" rx="3" fill="url(#${o1})"/>
+            <rect x="40" y="8" width="6" height="11" rx="3" fill="url(#${o1})"/>
+            <rect x="16" y="33" width="8" height="7" rx="2" fill="#94A3B8" fill-opacity="0.45"/>
+            <rect x="28" y="33" width="8" height="7" rx="2" fill="url(#${o1})"/>
+            <rect x="40" y="33" width="8" height="7" rx="2" fill="#94A3B8" fill-opacity="0.45"/>
+            <rect x="16" y="43" width="8" height="7" rx="2" fill="#94A3B8" fill-opacity="0.45"/>
+            <rect x="28" y="43" width="8" height="7" rx="2" fill="url(#${b1})"/>
+            <rect x="40" y="43" width="8" height="7" rx="2" fill="#94A3B8" fill-opacity="0.45"/>
           </svg>`,
         'book-3d': `
-          <svg ${svgAttrs}>
-            <defs>
-              <linearGradient id="gb3_${uid}" x1="13" y1="10" x2="51" y2="54" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
-              </linearGradient>
-              <linearGradient id="go3_${uid}" x1="36" y1="10" x2="45" y2="27" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
-              </linearGradient>
-            </defs>
-            <rect x="13" y="10" width="38" height="44" rx="8" fill="url(#gb3_${uid})"/>
-            <path d="M13 45C13 42.2386 15.2386 40 18 40H51V49C51 51.7614 48.7614 54 46 54H18C15.2386 54 13 51.7614 13 49V45Z" fill="#E0E7FF"/>
-            <rect x="19" y="45" width="26" height="3" rx="1.5" fill="#94A3B8"/>
-            <path d="M36 10H45V27L40.5 23.5L36 27V10Z" fill="url(#go3_${uid})"/>
-            <rect x="20" y="20" width="12" height="3.5" rx="1.75" fill="#FFFFFF" fill-opacity="0.9"/>
-            <rect x="20" y="27" width="10" height="3" rx="1.5" fill="#C7D2FE"/>
+          <svg width="${size}" height="${size}" style="width:${size}px;height:${size}px;display:block;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            ${defs}
+            <rect x="12" y="10" width="40" height="44" rx="8" fill="url(#${b1})"/>
+            <path d="M12 44C12 40.7 14.7 38 18 38H52V46C52 50.4 48.4 54 44 54H18C14.7 54 12 51.3 12 48V44Z" fill="url(#${s1})"/>
+            <rect x="18" y="43" width="28" height="3" rx="1.5" fill="#94A3B8" fill-opacity="0.5"/>
+            <path d="M38 10H46V27L42 23.5L38 27V10Z" fill="url(#${o1})"/>
+            <rect x="19" y="19" width="14" height="3.5" rx="1.75" fill="#FFFFFF" fill-opacity="0.9"/>
+            <rect x="19" y="26" width="11" height="3" rx="1.5" fill="#C7D2FE"/>
           </svg>`,
         'clipboard-3d': `
-          <svg ${svgAttrs}>
-            <defs>
-              <linearGradient id="gb4_${uid}" x1="12" y1="13" x2="52" y2="57" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
-              </linearGradient>
-              <linearGradient id="go4_${uid}" x1="23" y1="8" x2="41" y2="18" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
-              </linearGradient>
-            </defs>
-            <rect x="12" y="13" width="40" height="44" rx="9" fill="url(#gb4_${uid})"/>
-            <rect x="17" y="20" width="30" height="31" rx="5" fill="#FFFFFF"/>
-            <rect x="23" y="8" width="18" height="10" rx="4" fill="url(#go4_${uid})"/>
+          <svg width="${size}" height="${size}" style="width:${size}px;height:${size}px;display:block;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            ${defs}
+            <rect x="12" y="12" width="40" height="44" rx="9" fill="url(#${b1})"/>
+            <rect x="17" y="18" width="30" height="33" rx="5" fill="url(#${s1})"/>
+            <rect x="22" y="8" width="20" height="10" rx="4" fill="url(#${o1})"/>
             <circle cx="32" cy="13" r="2" fill="#FFFFFF"/>
-            <path d="M22 30L25 33L30 27" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="33" y="29" width="10" height="3" rx="1.5" fill="#2B3990"/>
-            <path d="M22 40L25 43L30 37" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="33" y="39" width="10" height="3" rx="1.5" fill="#94A3B8"/>
+            <path d="M23 30L26.5 33.5L33 26.5" stroke="#F97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="36" y="28.5" width="7" height="3" rx="1.5" fill="#2B3990"/>
+            <rect x="23" y="39" width="20" height="3" rx="1.5" fill="#94A3B8" fill-opacity="0.65"/>
+            <rect x="23" y="44.5" width="14" height="3" rx="1.5" fill="#94A3B8" fill-opacity="0.45"/>
           </svg>`,
         'mentor-3d': `
-          <svg ${svgAttrs}>
-            <defs>
-              <linearGradient id="gb5_${uid}" x1="11" y1="12" x2="49" y2="56" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
-              </linearGradient>
-              <linearGradient id="go5_${uid}" x1="38" y1="12" x2="56" y2="30" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
-              </linearGradient>
-            </defs>
-            <circle cx="30" cy="23" r="11" fill="url(#gb5_${uid})"/>
-            <path d="M11 51C11 41.6112 18.6112 34 28 34H32C41.3888 34 49 41.6112 49 51V53C49 54.6569 47.6569 56 46 56H14C12.3431 56 11 54.6569 11 53V51Z" fill="url(#gb5_${uid})"/>
-            <circle cx="47" cy="21" r="9" fill="url(#go5_${uid})"/>
-            <path d="M47 16L48.5 19.2L52 19.6L49.4 22L50.1 25.5L47 23.8L43.9 25.5L44.6 22L42 19.6L45.5 19.2L47 16Z" fill="#FFFFFF"/>
+          <svg width="${size}" height="${size}" style="width:${size}px;height:${size}px;display:block;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            ${defs}
+            <circle cx="28" cy="22" r="10" fill="url(#${b1})"/>
+            <path d="M11 49C11 39.6 18.6 34 28 34C37.4 34 45 39.6 45 49V52C45 53.7 43.7 55 42 55H14C12.3 55 11 53.7 11 52V49Z" fill="url(#${b1})"/>
+            <circle cx="46" cy="24" r="11" fill="url(#${o1})"/>
+            <path d="M46 18.5L47.7 22L51.5 22.5L48.7 25.2L49.4 29L46 27.2L42.6 29L43.3 25.2L40.5 22.5L44.3 22L46 18.5Z" fill="#FFFFFF"/>
           </svg>`,
         'briefcase-3d': `
-          <svg ${svgAttrs}>
-            <defs>
-              <linearGradient id="gb6_${uid}" x1="8" y1="18" x2="56" y2="33" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
-              </linearGradient>
-              <linearGradient id="go6_${uid}" x1="8" y1="18" x2="56" y2="54" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
-              </linearGradient>
-            </defs>
-            <rect x="22" y="10" width="20" height="10" rx="4" stroke="#2B3990" stroke-width="4.5"/>
-            <rect x="8" y="18" width="48" height="36" rx="10" fill="url(#go6_${uid})"/>
-            <path d="M8 28C8 22.4772 12.4772 18 18 18H46C51.5228 18 56 22.4772 56 28V33H8V28Z" fill="url(#gb6_${uid})"/>
-            <rect x="27" y="29" width="10" height="8" rx="3" fill="#FFFFFF"/>
+          <svg width="${size}" height="${size}" style="width:${size}px;height:${size}px;display:block;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            ${defs}
+            <rect x="22" y="11" width="20" height="10" rx="4" stroke="#2B3990" stroke-width="4"/>
+            <rect x="8" y="19" width="48" height="34" rx="10" fill="url(#${b1})"/>
+            <path d="M8 28C8 23 12 19 17 19H47C52 19 56 23 56 28V33H8V28Z" fill="#4F63E7" fill-opacity="0.5"/>
+            <rect x="26" y="29" width="12" height="9" rx="3" fill="url(#${o1})"/>
+            <circle cx="46" cy="44" r="9" fill="url(#${o1})"/>
+            <circle cx="45" cy="43" r="4" stroke="#FFFFFF" stroke-width="2.2"/>
+            <path d="M48 46L51 49" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
           </svg>`
       };
+
       return icons[iconKey] || icons['book-3d'];
     }
 
@@ -1020,6 +1063,33 @@
       }];
     }
 
+    function extractDriveFileId(b) {
+      if (b && b.drive_file_id) return String(b.drive_file_id).trim();
+      const url = String((b && b.image_url) || '');
+      const m1 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m2) return m2[1];
+      return '';
+    }
+
+    function resolveBannerImageUrl(b) {
+      const driveId = extractDriveFileId(b);
+      if (driveId) {
+        return `https://lh3.googleusercontent.com/d/${driveId}=w1600`;
+      }
+      return String((b && b.image_url) || '').trim();
+    }
+
+    function handleBannerImgError(imgEl, driveId) {
+      if (!imgEl.dataset.fallbackTried && driveId) {
+        imgEl.dataset.fallbackTried = '1';
+        imgEl.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+      } else {
+        imgEl.style.display = 'none';
+      }
+    }
+
     function renderCarousel() {
       const track = document.getElementById('carouselTrack');
       const dots = document.getElementById('carouselDots');
@@ -1027,19 +1097,18 @@
       if (currentSlide >= slides.length) currentSlide = 0;
 
       track.innerHTML = slides.map(b => {
-        if (b.image_url) {
+        const imgUrl = resolveBannerImageUrl(b);
+        const driveId = extractDriveFileId(b);
+        if (imgUrl) {
           return `
             <div class="w-full h-full shrink-0 relative bg-royal-800">
               <img
-                src="${escapeHtml(b.image_url)}"
-                alt="${escapeHtml(b.judul_banner)}"
+                src="${escapeHtml(imgUrl)}"
+                alt="${escapeHtml(b.judul_banner || 'Banner MALEBBI')}"
+                referrerpolicy="no-referrer"
                 class="w-full h-full object-cover"
-                onerror="this.style.display='none'"
+                onerror="handleBannerImgError(this, '${escapeHtml(driveId)}')"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-royal-900/75 via-royal-900/15 to-transparent flex flex-col justify-end p-4 sm:p-5">
-                <h2 class="text-sm sm:text-base font-extrabold text-white drop-shadow line-clamp-1">${escapeHtml(b.judul_banner)}</h2>
-                ${b.subjudul ? `<p class="text-[11px] sm:text-xs text-royal-100 line-clamp-1 mt-0.5">${escapeHtml(b.subjudul)}</p>` : ''}
-              </div>
             </div>`;
         }
         return `
@@ -1192,40 +1261,43 @@
     }
 
     // =========================================================================
-    // 6. RENDER GRID 6 MENU UTAMA (3x2) & HALAMAN SUB-MENU / FILE VIEWER
+    // 6. RENDER GRID 6 MENU & HALAMAN SUB-MENU / FILE VIEWER
     // =========================================================================
     function renderMenuGrid() {
       const grid = document.getElementById('menuGrid');
       const totalBadge = document.getElementById('totalFilesBadge');
       totalBadge.textContent = `${appState.files.length} Berkas`;
 
-      grid.innerHTML = appState.menus.map(menu => {
-        const count = appState.files.filter(f => String(f.menu_id) === String(menu.id)).length;
+      grid.innerHTML = appState.menus.map(m => {
+        const count = appState.files.filter(f => String(f.menu_id) === String(m.id)).length;
         return `
           <button
             type="button"
-            onclick="openMenuSubView('${escapeHtml(menu.id)}')"
-            class="menu-card group flex flex-col items-center text-center p-2.5 sm:p-3 rounded-2xl hover:bg-royal-50/60 transition focus:outline-none focus:ring-2 focus:ring-royal-400"
+            onclick="openMenu('${escapeHtml(m.id)}')"
+            class="menu-card group flex flex-col items-center text-center focus:outline-none"
           >
-            <div class="relative mb-2.5 icon-3d-wrap rounded-2xl bg-royal-50/80 border border-royal-100/80 flex items-center justify-center" style="width:58px;height:58px;">
-              ${get3DIconSVG(menu.icon, 44)}
-              ${count > 0 ? `<span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-vibrant-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">${count}</span>` : ''}
+            <div class="relative mb-2">
+              <div class="icon-3d-wrap w-[58px] h-[58px] sm:w-16 sm:h-16 rounded-2xl bg-royal-50/90 border border-royal-100/80 flex items-center justify-center">
+                ${get3DIconSvg(m.icon, 44)}
+              </div>
+              ${count > 0 ? `<span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-vibrant-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm">${count}</span>` : ''}
             </div>
-            <span class="text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-royal-700 leading-tight line-clamp-2">${escapeHtml(menu.name)}</span>
+            <span class="text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-royal-600 leading-tight line-clamp-2 transition">
+              ${escapeHtml(m.name)}
+            </span>
           </button>`;
       }).join('');
     }
 
-    function openMenuSubView(menuId, preselectedSub = 'Semua') {
+    function openMenu(menuId, initialSubMenu = 'Semua') {
       activeMenuId = menuId;
-      activeSubMenu = preselectedSub;
+      activeSubMenu = initialSubMenu;
       activeJurusan = 'Semua';
 
       document.getElementById('dashboardMenuSection').classList.add('hidden');
       document.getElementById('fileViewerSection').classList.remove('hidden');
-
       renderFileViewer();
-      window.scrollTo({ top: 180, behavior: 'smooth' });
+      window.scrollTo({ top: document.getElementById('fileViewerSection').offsetTop - 20, behavior: 'smooth' });
     }
 
     function closeFileViewer() {
@@ -1241,34 +1313,55 @@
       renderFileViewer();
     }
 
-    function selectJurusan(jurusan) {
-      activeJurusan = jurusan;
+    function selectJurusan(jur) {
+      activeJurusan = jur;
       renderFileViewer();
     }
 
+    function formatShortDate(isoStr) {
+      if (!isoStr) return '-';
+      try {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return String(isoStr).slice(0, 10);
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      } catch (e) {
+        return '-';
+      }
+    }
+
+    function getFileExtBadge(fileName) {
+      const ext = (String(fileName || '').split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
+      const map = {
+        PDF: 'bg-red-50 text-red-600 border-red-100',
+        DOCX: 'bg-blue-50 text-blue-600 border-blue-100',
+        DOC: 'bg-blue-50 text-blue-600 border-blue-100',
+        XLSX: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+        XLS: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+        PPTX: 'bg-orange-50 text-orange-600 border-orange-100',
+        PNG: 'bg-purple-50 text-purple-600 border-purple-100',
+        JPG: 'bg-purple-50 text-purple-600 border-purple-100'
+      };
+      return { ext, cls: map[ext] || 'bg-royal-50 text-royal-600 border-royal-100' };
+    }
+
     function renderFileViewer() {
-      if (!activeMenuId) return;
       const menu = appState.menus.find(m => String(m.id) === String(activeMenuId));
       if (!menu) return;
 
-      document.getElementById('activeMenuIconBox').innerHTML = get3DIconSVG(menu.icon, 36);
+      document.getElementById('activeMenuIconBox').innerHTML = get3DIconSvg(menu.icon, 36);
       document.getElementById('activeMenuTitle').textContent = menu.name;
-      document.getElementById('activeMenuDesc').textContent = menu.desc || 'Daftar sub-menu dan arsip digital.';
+      document.getElementById('activeMenuDesc').textContent = menu.desc || '';
 
-      // Tombol Upload di Viewer (khusus Admin)
-      const btnUpload = document.getElementById('btnAddFileInViewer');
-      if (adminSession) {
-        btnUpload.classList.remove('hidden');
-      } else {
-        btnUpload.classList.add('hidden');
-      }
+      const addBtn = document.getElementById('btnAddFileInViewer');
+      if (adminSession) addBtn.classList.remove('hidden');
+      else addBtn.classList.add('hidden');
 
-      // Render Sub-Menu Grid
+      // Render daftar Sub-Menu
       const subMenus = ['Semua', ...(menu.subMenus || [])];
       const subGrid = document.getElementById('subMenuGrid');
       subGrid.innerHTML = subMenus.map(sub => {
         const isActive = activeSubMenu === sub;
-        const count = appState.files.filter(f =>
+        const cnt = appState.files.filter(f =>
           String(f.menu_id) === String(menu.id) &&
           (sub === 'Semua' || String(f.sub_menu || '') === sub)
         ).length;
@@ -1279,17 +1372,19 @@
             class="px-3 py-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
               isActive
                 ? 'bg-royal-600 border-royal-600 text-white shadow-sm'
-                : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-royal-300 hover:bg-royal-50/40'
+                : 'bg-slate-50 border-slate-200/80 text-slate-700 hover:bg-royal-50 hover:border-royal-200'
             }"
           >
             <span class="text-xs font-bold truncate">${escapeHtml(sub)}</span>
-            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}">${count}</span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shrink-0 ${
+              isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500'
+            }">${cnt}</span>
           </button>`;
       }).join('');
 
-      // Render Filter Jurusan
-      const jurusanList = ['Semua', ...(appState.settings.jurusan_list || ['Umum', 'DKV', 'ML', 'AKL', 'MPLB', 'PMS', 'LP', 'LPS'])];
-      document.getElementById('jurusanFilterBar').innerHTML = jurusanList.map(j => {
+      // Render filter Jurusan
+      const jurusans = ['Semua', ...(appState.settings.jurusan_list || ['Umum', 'DKV', 'ML', 'AKL', 'MPLB', 'PMS', 'LP', 'LPS'])];
+      document.getElementById('jurusanFilterBar').innerHTML = jurusans.map(j => {
         const isActive = activeJurusan === j;
         return `
           <button
@@ -1303,102 +1398,122 @@
           >${escapeHtml(j)}</button>`;
       }).join('');
 
-      // Filter & Render Daftar Berkas
+      // Filter berkas
       const filtered = appState.files.filter(f => {
-        const matchMenu = String(f.menu_id) === String(menu.id);
-        const matchSub = activeSubMenu === 'Semua' || String(f.sub_menu || '') === activeSubMenu;
-        const matchJur = activeJurusan === 'Semua' || String(f.jurusan || 'Umum') === activeJurusan;
-        return matchMenu && matchSub && matchJur;
+        if (String(f.menu_id) !== String(menu.id)) return false;
+        if (activeSubMenu !== 'Semua' && String(f.sub_menu || '') !== activeSubMenu) return false;
+        if (activeJurusan !== 'Semua' && String(f.jurusan || 'Umum') !== activeJurusan) return false;
+        return true;
       });
 
       const listEl = document.getElementById('fileListContainer');
       if (filtered.length === 0) {
         listEl.innerHTML = `
-          <div class="text-center py-8 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
-            <i data-lucide="folder-open" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
-            <p class="text-xs font-bold text-slate-600">Belum ada berkas pada sub-menu ini.</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Silakan pilih sub-menu atau jurusan lain.</p>
+          <div class="text-center py-8 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60">
+            <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="folder-open" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-bold text-slate-600">Belum ada berkas pada sub-menu ini</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Silakan pilih sub-menu atau filter jurusan lain.</p>
           </div>`;
       } else {
-        listEl.innerHTML = filtered.map(f => renderFileCardHTML(f)).join('');
-      }
+        listEl.innerHTML = filtered.map(f => {
+          const badge = getFileExtBadge(f.nama_file);
+          return `
+            <div class="p-3.5 rounded-2xl border border-slate-200/80 hover:border-royal-200 bg-white hover:shadow-sm transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl border ${badge.cls} font-extrabold text-[11px] flex items-center justify-center shrink-0">
+                  ${escapeHtml(badge.ext)}
+                </div>
+                <div class="min-w-0">
+                  <h4 class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${escapeHtml(f.nama_file)}</h4>
+                  ${f.keterangan ? `<p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${escapeHtml(f.keterangan)}</p>` : ''}
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] font-semibold text-slate-400">
+                    ${f.sub_menu ? `<span class="px-2 py-0.5 rounded-md bg-orange-50 text-vibrant-600 font-bold">${escapeHtml(f.sub_menu)}</span>` : ''}
+                    <span class="px-2 py-0.5 rounded-md bg-royal-50 text-royal-600 font-bold">${escapeHtml(f.jurusan || 'Umum')}</span>
+                    ${f.ukuran_kb ? `<span>• ${escapeHtml(f.ukuran_kb)} KB</span>` : ''}
+                    <span>• ${escapeHtml(formatShortDate(f.created_at))}</span>
+                  </div>
+                </div>
+              </div>
 
+              <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                <button
+                  type="button"
+                  onclick="openPreviewModal('${escapeHtml(f.file_id)}')"
+                  class="px-3 py-1.5 rounded-xl bg-royal-50 hover:bg-royal-100 text-royal-700 text-xs font-bold flex items-center gap-1.5 transition"
+                >
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                  <span>Lihat</span>
+                </button>
+                ${f.view_url ? `
+                  <button
+                    type="button"
+                    onclick="copyTextToClipboard('${escapeHtml(f.view_url)}', 'Tautan berkas')"
+                    title="Salin Tautan"
+                    class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"
+                  >
+                    <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                  </button>` : ''}
+                ${adminSession ? `
+                  <button
+                    type="button"
+                    onclick="openFileModal('${escapeHtml(f.file_id)}')"
+                    title="Edit Berkas"
+                    class="w-8 h-8 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-600 flex items-center justify-center transition"
+                  >
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="confirmDeleteFile('${escapeHtml(f.file_id)}')"
+                    title="Hapus Berkas"
+                    class="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition"
+                  >
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+      }
       lucide.createIcons();
     }
 
-    function getFileExtBadge(fileName) {
-      const ext = String(fileName || '').split('.').pop().toUpperCase().slice(0, 4);
-      const map = {
-        PDF: 'bg-red-50 text-red-600 border-red-100',
-        DOC: 'bg-blue-50 text-blue-600 border-blue-100',
-        DOCX: 'bg-blue-50 text-blue-600 border-blue-100',
-        XLS: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-        XLSX: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-        PPT: 'bg-orange-50 text-orange-600 border-orange-100',
-        PPTX: 'bg-orange-50 text-orange-600 border-orange-100',
-        PNG: 'bg-purple-50 text-purple-600 border-purple-100',
-        JPG: 'bg-purple-50 text-purple-600 border-purple-100'
-      };
-      return { label: ext || 'FILE', cls: map[ext] || 'bg-royal-50 text-royal-600 border-royal-100' };
-    }
-
-    function formatShortDate(iso) {
-      if (!iso) return '-';
-      const d = new Date(iso);
-      if (isNaN(d.getTime())) return String(iso).slice(0, 10);
-      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-    }
-
-    function renderFileCardHTML(f) {
+    function openPreviewModal(fileId) {
+      const f = appState.files.find(x => String(x.file_id) === String(fileId));
+      if (!f) return;
       const badge = getFileExtBadge(f.nama_file);
-      const sizeText = f.ukuran_kb ? `${f.ukuran_kb} KB` : 'Tautan';
-      const adminBtns = adminSession ? `
-        <button type="button" onclick="openFileModal('${escapeHtml(f.file_id)}')" class="w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 flex items-center justify-center transition" title="Edit berkas">
-          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-        </button>
-        <button type="button" onclick="confirmDeleteFile('${escapeHtml(f.file_id)}')" class="w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition" title="Hapus berkas">
-          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-        </button>` : '';
+      const body = document.getElementById('previewModalBody');
 
-      return `
-        <div class="p-3.5 rounded-2xl border border-slate-100 hover:border-royal-200 bg-white shadow-sm transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-start gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl border ${badge.cls} flex items-center justify-center text-[10px] font-extrabold shrink-0">
-              ${escapeHtml(badge.label)}
-            </div>
-            <div class="min-w-0">
-              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${escapeHtml(f.nama_file)}</h4>
-              ${f.keterangan ? `<p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${escapeHtml(f.keterangan)}</p>` : ''}
-              <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] font-bold text-slate-500">
-                ${f.sub_menu ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${escapeHtml(f.sub_menu)}</span>` : ''}
-                <span class="px-2 py-0.5 rounded-md bg-royal-50 text-royal-700">${escapeHtml(f.jurusan || 'Umum')}</span>
-                <span>• ${escapeHtml(sizeText)}</span>
-                <span>• ${escapeHtml(formatShortDate(f.created_at))}</span>
-              </div>
-            </div>
+      body.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-12 h-12 rounded-xl border ${badge.cls} font-extrabold text-xs flex items-center justify-center shrink-0">
+            ${escapeHtml(badge.ext)}
           </div>
+          <div class="min-w-0">
+            <h4 class="text-sm font-extrabold text-slate-800 break-words">${escapeHtml(f.nama_file)}</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(f.nama_menu || '')}${f.sub_menu ? ' • ' + escapeHtml(f.sub_menu) : ''}</p>
+          </div>
+        </div>
 
-          <div class="flex items-center justify-end gap-1.5 shrink-0">
-            <button
-              type="button"
-              onclick="openPreviewModal('${escapeHtml(f.file_id)}')"
-              class="px-3 py-1.5 rounded-xl bg-royal-50 hover:bg-royal-100 text-royal-700 text-xs font-bold flex items-center gap-1.5 transition"
-            >
-              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-              <span>Lihat</span>
-            </button>
-            ${f.view_url ? `
-              <button
-                type="button"
-                onclick="copyTextToClipboard('${escapeHtml(f.view_url)}', 'Tautan berkas')"
-                class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"
-                title="Salin tautan"
-              >
-                <i data-lucide="link" class="w-3.5 h-3.5"></i>
-              </button>` : ''}
-            ${adminBtns}
-          </div>
+        <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 space-y-1.5 border border-slate-100">
+          <p><strong class="text-slate-700">Jurusan / Rombel:</strong> ${escapeHtml(f.jurusan || 'Umum')}</p>
+          <p><strong class="text-slate-700">Keterangan:</strong> ${escapeHtml(f.keterangan || 'Tidak ada keterangan tambahan.')}</p>
+          <p><strong class="text-slate-700">Diunggah:</strong> ${escapeHtml(formatShortDate(f.created_at))}${f.ukuran_kb ? ' (' + escapeHtml(f.ukuran_kb) + ' KB)' : ''}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          ${f.view_url ? `
+            <a href="${escapeHtml(f.view_url)}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka Berkas
+            </a>` : `<button type="button" disabled class="py-2.5 px-3 rounded-xl bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">Tidak Ada Tautan</button>`}
+          ${f.download_url || f.view_url ? `
+            <a href="${escapeHtml(f.download_url || f.view_url)}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-vibrant-500 hover:bg-vibrant-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh
+            </a>` : `<button type="button" onclick="closeModal('previewModal')" class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Tutup</button>`}
         </div>`;
+
+      openModal('previewModal');
     }
 
     // =========================================================================
@@ -1421,6 +1536,7 @@
         m.name.toLowerCase().includes(q) ||
         (m.subMenus || []).some(s => s.toLowerCase().includes(q))
       );
+
       const matchedFiles = appState.files.filter(f =>
         String(f.nama_file || '').toLowerCase().includes(q) ||
         String(f.keterangan || '').toLowerCase().includes(q) ||
@@ -1429,34 +1545,36 @@
       ).slice(0, 8);
 
       let html = '';
-      matchedMenus.forEach(m => {
-        html += `
-          <button type="button" onclick="clearLiveSearch(); openMenuSubView('${escapeHtml(m.id)}')" class="w-full px-4 py-2.5 text-left hover:bg-royal-50 flex items-center justify-between gap-2 transition">
-            <div>
-              <p class="text-xs font-extrabold text-royal-700">${escapeHtml(m.name)}</p>
-              <p class="text-[10px] text-slate-500">Menu Kategori</p>
+      if (matchedMenus.length > 0) {
+        html += `<div class="p-2 bg-slate-50 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Kategori Menu</div>`;
+        html += matchedMenus.map(m => `
+          <button type="button" onclick="openMenu('${escapeHtml(m.id)}'); clearLiveSearch();" class="w-full px-4 py-2.5 text-left hover:bg-royal-50 flex items-center gap-3 transition">
+            <div class="w-7 h-7 rounded-lg bg-royal-50 flex items-center justify-center shrink-0">${get3DIconSvg(m.icon, 22)}</div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(m.name)}</p>
+              <p class="text-[10px] text-slate-400 truncate">${escapeHtml((m.subMenus || []).join(' • '))}</p>
             </div>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-          </button>`;
-      });
-      matchedFiles.forEach(f => {
-        html += `
-          <button type="button" onclick="clearLiveSearch(); openPreviewModal('${escapeHtml(f.file_id)}')" class="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center justify-between gap-2 transition">
+          </button>`).join('');
+      }
+
+      if (matchedFiles.length > 0) {
+        html += `<div class="p-2 bg-slate-50 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Berkas Arsip</div>`;
+        html += matchedFiles.map(f => `
+          <button type="button" onclick="openPreviewModal('${escapeHtml(f.file_id)}'); clearLiveSearch();" class="w-full px-4 py-2.5 text-left hover:bg-royal-50 flex items-center justify-between gap-2 transition">
             <div class="min-w-0">
               <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(f.nama_file)}</p>
-              <p class="text-[10px] text-slate-500 truncate">${escapeHtml(f.nama_menu || '')} ${f.sub_menu ? '• ' + escapeHtml(f.sub_menu) : ''} • ${escapeHtml(f.jurusan || 'Umum')}</p>
+              <p class="text-[10px] text-slate-400 truncate">${escapeHtml(f.nama_menu || '')}${f.sub_menu ? ' • ' + escapeHtml(f.sub_menu) : ''} • ${escapeHtml(f.jurusan || 'Umum')}</p>
             </div>
-            <i data-lucide="file-text" class="w-4 h-4 text-vibrant-500 shrink-0"></i>
-          </button>`;
-      });
+            <span class="text-[10px] font-bold text-royal-600 shrink-0">Lihat</span>
+          </button>`).join('');
+      }
 
       if (!html) {
-        html = `<div class="p-4 text-center text-xs text-slate-400">Tidak ditemukan hasil untuk "${escapeHtml(searchInput.value.trim())}"</div>`;
+        html = `<div class="p-4 text-center text-xs text-slate-400">Tidak ditemukan hasil untuk "<strong>${escapeHtml(q)}</strong>".</div>`;
       }
 
       searchResultsBox.innerHTML = html;
       searchResultsBox.classList.remove('hidden');
-      lucide.createIcons();
     });
 
     function clearLiveSearch() {
@@ -1465,31 +1583,36 @@
       searchResultsBox.classList.add('hidden');
     }
 
+    document.addEventListener('click', (e) => {
+      if (!searchInput.contains(e.target) && !searchResultsBox.contains(e.target)) {
+        searchResultsBox.classList.add('hidden');
+      }
+    });
+
     // =========================================================================
-    // 8. AUTENTIKASI LOGIN & LOGOUT ADMIN (VIA SPREADSHEET Admin_Users)
+    // 8. LOGIN & LOGOUT ADMIN
     // =========================================================================
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const username = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value.trim();
       const btn = document.getElementById('loginSubmitBtn');
-
       btn.disabled = true;
       btn.textContent = 'Memverifikasi...';
 
       try {
         const res = await callGasApi({ action: 'adminLogin', username, password });
-        if (res.status === 'SUCCESS' && res.token) {
+        if (res.status === 'SUCCESS') {
           adminSession = {
             token: res.token,
             username: res.username,
             nama_lengkap: res.nama_lengkap || res.username
           };
           sessionStorage.setItem(SESSION_KEY, JSON.stringify(adminSession));
-          document.getElementById('loginForm').reset();
           closeModal('loginModal');
-          renderAll();
+          document.getElementById('loginForm').reset();
           showToast(`Selamat datang, ${adminSession.nama_lengkap}!`, 'success');
+          renderAll();
         } else {
           showToast(res.message || 'Username atau password salah.', 'error');
         }
@@ -1501,80 +1624,23 @@
       }
     });
 
-    function logoutAdmin(showNotif = true) {
+    function logoutAdmin(showMsg = true) {
       adminSession = null;
       sessionStorage.removeItem(SESSION_KEY);
-      appState.passwords = [];
-      appState.auditLogs = [];
       renderAll();
-      if (showNotif) showToast('Anda telah keluar dari Mode Admin.', 'info');
+      if (showMsg) showToast('Anda telah keluar dari Mode Admin.', 'info');
     }
 
     // =========================================================================
-    // 9. PRATINJAU & CRUD BERKAS (KHUSUS ADMIN)
+    // 9. CRUD BERKAS (UPLOAD / EDIT / HAPUS - KHUSUS ADMIN)
     // =========================================================================
-    function openPreviewModal(fileId) {
-      const f = appState.files.find(x => String(x.file_id) === String(fileId));
-      if (!f) return;
-
-      const body = document.getElementById('previewModalBody');
-      body.innerHTML = `
-        <div class="space-y-3">
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-            <h4 class="text-sm font-extrabold text-slate-800 break-words">${escapeHtml(f.nama_file)}</h4>
-            <p class="text-xs text-slate-500 mt-1">${escapeHtml(f.keterangan || 'Tidak ada keterangan tambahan.')}</p>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="p-2.5 rounded-xl bg-royal-50/60">
-              <p class="text-[10px] font-bold text-slate-400 uppercase">Kategori</p>
-              <p class="font-bold text-royal-700 mt-0.5">${escapeHtml(f.nama_menu || '-')}</p>
-            </div>
-            <div class="p-2.5 rounded-xl bg-royal-50/60">
-              <p class="text-[10px] font-bold text-slate-400 uppercase">Sub-Menu</p>
-              <p class="font-bold text-royal-700 mt-0.5">${escapeHtml(f.sub_menu || '-')}</p>
-            </div>
-            <div class="p-2.5 rounded-xl bg-slate-50">
-              <p class="text-[10px] font-bold text-slate-400 uppercase">Jurusan</p>
-              <p class="font-bold text-slate-700 mt-0.5">${escapeHtml(f.jurusan || 'Umum')}</p>
-            </div>
-            <div class="p-2.5 rounded-xl bg-slate-50">
-              <p class="text-[10px] font-bold text-slate-400 uppercase">Tanggal</p>
-              <p class="font-bold text-slate-700 mt-0.5">${escapeHtml(formatShortDate(f.created_at))}</p>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 pt-2">
-            ${f.view_url ? `
-              <a href="${escapeHtml(f.view_url)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-3 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka Berkas
-              </a>` : ''}
-            ${f.download_url ? `
-              <a href="${escapeHtml(f.download_url)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-3 rounded-xl bg-vibrant-500 hover:bg-vibrant-600 text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh
-              </a>` : ''}
-            ${f.view_url ? `
-              <button type="button" onclick="copyTextToClipboard('${escapeHtml(f.view_url)}', 'Tautan berkas')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              </button>` : ''}
-          </div>
-        </div>`;
-      openModal('previewModal');
-    }
-
-    function populateFileMenuSelects(selectedMenuId = null, selectedSub = null) {
-      const menuSelect = document.getElementById('fileMenuSelect');
-      menuSelect.innerHTML = appState.menus.map(m =>
-        `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`
-      ).join('');
-      if (selectedMenuId) menuSelect.value = selectedMenuId;
-      populateSubMenuDropdown(menuSelect.value, selectedSub);
-    }
-
-    function populateSubMenuDropdown(menuId, selectedSub = null) {
+    function populateSubMenuDropdown(menuId, selectedSub = '') {
+      const menu = appState.menus.find(m => String(m.id) === String(menuId)) || appState.menus[0];
       const subSelect = document.getElementById('fileSubMenuSelect');
-      const menu = appState.menus.find(m => String(m.id) === String(menuId));
       const subs = (menu && menu.subMenus && menu.subMenus.length) ? menu.subMenus : ['Umum'];
-      subSelect.innerHTML = subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-      if (selectedSub && subs.includes(selectedSub)) subSelect.value = selectedSub;
+      subSelect.innerHTML = subs.map(s =>
+        `<option value="${escapeHtml(s)}" ${s === selectedSub ? 'selected' : ''}>${escapeHtml(s)}</option>`
+      ).join('');
     }
 
     document.getElementById('fileMenuSelect').addEventListener('change', (e) => {
@@ -1583,24 +1649,39 @@
 
     function openFileModal(fileId = null, defaultMenuId = null) {
       if (!adminSession) return openModal('loginModal');
+
+      const menuSelect = document.getElementById('fileMenuSelect');
+      menuSelect.innerHTML = appState.menus.map(m =>
+        `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`
+      ).join('');
+
+      const jurSelect = document.getElementById('fileJurusanSelect');
+      const jList = appState.settings.jurusan_list || ['Umum', 'DKV', 'ML', 'AKL', 'MPLB', 'PMS', 'LP', 'LPS'];
+      jurSelect.innerHTML = jList.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join('');
+
       document.getElementById('fileForm').reset();
-      document.getElementById('editFileId').value = fileId || '';
 
       if (fileId) {
         const f = appState.files.find(x => String(x.file_id) === String(fileId));
         if (!f) return;
         document.getElementById('fileModalTitle').textContent = 'Edit Informasi Berkas';
+        document.getElementById('editFileId').value = f.file_id;
         document.getElementById('fileNameInput').value = f.nama_file || '';
-        populateFileMenuSelects(f.menu_id, f.sub_menu);
-        document.getElementById('fileJurusanSelect').value = f.jurusan || 'Umum';
+        menuSelect.value = f.menu_id || appState.menus[0].id;
+        populateSubMenuDropdown(menuSelect.value, f.sub_menu || '');
+        jurSelect.value = f.jurusan || 'Umum';
         document.getElementById('fileDescInput').value = f.keterangan || '';
         document.getElementById('fileExternalUrlInput').value = f.view_url || '';
         document.getElementById('fileUploadInputGroup').classList.add('hidden');
       } else {
         document.getElementById('fileModalTitle').textContent = 'Upload Berkas Baru';
-        populateFileMenuSelects(defaultMenuId || appState.menus[0]?.id, activeSubMenu !== 'Semua' ? activeSubMenu : null);
+        document.getElementById('editFileId').value = '';
+        const targetMenuId = defaultMenuId || (appState.menus[0] && appState.menus[0].id) || 'MENU-01';
+        menuSelect.value = targetMenuId;
+        populateSubMenuDropdown(targetMenuId, activeSubMenu !== 'Semua' ? activeSubMenu : '');
         document.getElementById('fileUploadInputGroup').classList.remove('hidden');
       }
+
       openModal('fileModal');
     }
 
@@ -1614,9 +1695,9 @@
       const sub_menu = document.getElementById('fileSubMenuSelect').value;
       const jurusan = document.getElementById('fileJurusanSelect').value;
       const keterangan = document.getElementById('fileDescInput').value.trim();
-      const view_url = document.getElementById('fileExternalUrlInput').value.trim();
-      const fileInput = document.getElementById('fileActualInput');
+      const externalUrl = document.getElementById('fileExternalUrlInput').value.trim();
       const menuObj = appState.menus.find(m => String(m.id) === String(menu_id));
+      const nama_menu = menuObj ? menuObj.name : '';
 
       const btn = document.getElementById('saveFileBtn');
       btn.disabled = true;
@@ -1642,12 +1723,13 @@
             showToast(res.message || 'Gagal memperbarui berkas.', 'error');
           }
         } else {
+          const fileInput = document.getElementById('fileActualInput');
+          const fileObj = fileInput.files && fileInput.files[0];
           let base64Data = '';
           let mime_type = 'application/octet-stream';
           let ukuran_kb = 0;
 
-          if (fileInput.files && fileInput.files[0]) {
-            const fileObj = fileInput.files[0];
+          if (fileObj) {
             if (fileObj.size > 10 * 1024 * 1024) {
               showToast('Ukuran file maksimal 10 MB.', 'warning');
               return;
@@ -1662,16 +1744,17 @@
             token: adminSession.token,
             nama_file,
             menu_id,
-            nama_menu: menuObj ? menuObj.name : '',
+            nama_menu,
             sub_menu,
             jurusan,
             keterangan,
-            view_url,
-            download_url: view_url,
+            view_url: externalUrl,
+            download_url: externalUrl,
             base64Data,
             mime_type,
             ukuran_kb
           });
+
           if (res.status === 'SUCCESS') {
             showToast('Berkas berhasil diunggah!', 'success');
             closeModal('fileModal');
@@ -1681,7 +1764,7 @@
           }
         }
       } catch (err) {
-        showToast('Terjadi kesalahan: ' + err.message, 'error');
+        showToast('Error: ' + err.message, 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan Berkas';
@@ -1689,119 +1772,277 @@
     });
 
     function confirmDeleteFile(fileId) {
-      const f = appState.files.find(x => String(x.file_id) === String(fileId));
-      if (!f || !adminSession) return;
-      openConfirmModal(
-        'Hapus Berkas',
-        `Yakin ingin menghapus "${f.nama_file}" dari database & Google Drive?`,
-        async () => {
-          try {
-            const res = await callGasApi({ action: 'deleteFile', token: adminSession.token, file_id: fileId });
-            if (res.status === 'SUCCESS') {
-              showToast('Berkas berhasil dihapus.', 'success');
-              await syncPublicDashboard(true);
-            } else {
-              showToast(res.message || 'Gagal menghapus berkas.', 'error');
-            }
-          } catch (err) {
-            showToast('Gagal menghapus: ' + err.message, 'error');
+      if (!adminSession) return;
+      openConfirmModal('Hapus Berkas', 'Berkas akan dihapus dari daftar dan dipindahkan ke sampah Google Drive. Lanjutkan?', async () => {
+        try {
+          const res = await callGasApi({ action: 'deleteFile', token: adminSession.token, file_id: fileId });
+          if (res.status === 'SUCCESS') {
+            showToast('Berkas berhasil dihapus.', 'success');
+            await syncPublicDashboard(true);
+          } else {
+            showToast(res.message || 'Gagal menghapus berkas.', 'error');
           }
+        } catch (err) {
+          showToast('Gagal menghapus berkas.', 'error');
         }
-      );
+      });
     }
 
     // =========================================================================
-    // 10. CRUD HERO BANNER SLIDESHOW (MAKS. 5 GAMBAR - KHUSUS ADMIN)
+    // 10. KELOLA HERO BANNER SLIDESHOW (MAKS. 5 GAMBAR - KHUSUS ADMIN)
     // =========================================================================
     function openBannerModal() {
       if (!adminSession) return openModal('loginModal');
+      document.getElementById('bannerForm').reset();
+      bannerCropState.img = null;
+      document.getElementById('bannerCropperPanel').classList.add('hidden');
       renderBannerAdminList();
       openModal('bannerModal');
     }
 
     function renderBannerAdminList() {
+      const listEl = document.getElementById('bannerAdminList');
       const maxBanners = appState.settings.max_banners || 5;
-      const list = document.getElementById('bannerAdminList');
-      const quota = document.getElementById('bannerQuotaBadge');
-      const warning = document.getElementById('bannerLimitWarning');
+      const count = appState.banners.length;
+
+      document.getElementById('bannerQuotaBadge').textContent = `${count}/${maxBanners}`;
+      const limitWarn = document.getElementById('bannerLimitWarning');
       const submitBtn = document.getElementById('addBannerSubmitBtn');
 
-      quota.textContent = `${appState.banners.length}/${maxBanners}`;
-      const isFull = appState.banners.length >= maxBanners;
-      warning.classList.toggle('hidden', !isFull);
-      submitBtn.disabled = isFull;
-
-      if (appState.banners.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl">Belum ada banner kustom. Slideshow menampilkan banner bawaan.</p>`;
+      if (count >= maxBanners) {
+        limitWarn.classList.remove('hidden');
+        submitBtn.disabled = true;
       } else {
-        list.innerHTML = appState.banners.map((b, idx) => `
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-14 h-9 rounded-lg bg-royal-100 overflow-hidden shrink-0 flex items-center justify-center">
-                ${b.image_url ? `<img src="${escapeHtml(b.image_url)}" alt="" class="w-full h-full object-cover" />` : `<i data-lucide="image" class="w-4 h-4 text-royal-600"></i>`}
+        limitWarn.classList.add('hidden');
+        submitBtn.disabled = false;
+      }
+
+      if (count === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl">Belum ada banner kustom. Slideshow menampilkan banner bawaan.</p>`;
+      } else {
+        listEl.innerHTML = appState.banners.map((b, idx) => {
+          const imgUrl = resolveBannerImageUrl(b);
+          const driveId = extractDriveFileId(b);
+          return `
+            <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center gap-3">
+              <div class="w-20 h-10 rounded-lg overflow-hidden bg-royal-700 shrink-0 flex items-center justify-center">
+                ${imgUrl
+                  ? `<img src="${escapeHtml(imgUrl)}" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="handleBannerImgError(this, '${escapeHtml(driveId)}')" />`
+                  : `<span class="text-[9px] font-bold text-white/80">Slide ${idx + 1}</span>`}
               </div>
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-800 truncate">${idx + 1}. ${escapeHtml(b.judul_banner)}</p>
-                <p class="text-[10px] text-slate-400 truncate">${escapeHtml(b.subjudul || 'Tanpa subjudul')}</p>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(b.judul_banner || 'Banner ' + (idx + 1))}</p>
+                <p class="text-[10px] text-slate-400">Urutan #${idx + 1}</p>
               </div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="moveBanner(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-600 flex items-center justify-center">
-                <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
-              </button>
-              <button type="button" onclick="moveBanner(${idx}, 1)" ${idx === appState.banners.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-600 flex items-center justify-center">
-                <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
-              </button>
-              <button type="button" onclick="confirmDeleteBanner('${escapeHtml(b.banner_id)}')" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>`).join('');
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="moveBanner(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-600 flex items-center justify-center" title="Naikkan urutan">
+                  <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="moveBanner(${idx}, 1)" ${idx === count - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-600 flex items-center justify-center" title="Turunkan urutan">
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="confirmDeleteBanner('${escapeHtml(b.banner_id)}')" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center" title="Hapus banner">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
       }
       lucide.createIcons();
     }
 
-    async function moveBanner(index, direction) {
-      const target = index + direction;
-      if (target < 0 || target >= appState.banners.length || !adminSession) return;
-      const arr = [...appState.banners];
-      [arr[index], arr[target]] = [arr[target], arr[index]];
-      const orders = arr.map((b, i) => ({ banner_id: b.banner_id, urutan: i + 1 }));
-      try {
-        const res = await callGasApi({ action: 'updateBannerOrder', token: adminSession.token, orders });
-        if (res.status === 'SUCCESS') {
-          await syncPublicDashboard(true);
-          renderBannerAdminList();
-          showToast('Urutan banner diperbarui.', 'success');
+    // --- Editor / Pengatur Ukuran & Posisi Gambar Banner ---
+    function initBannerCropperEvents() {
+      const fileInput = document.getElementById('bannerImageInput');
+      const zoomRange = document.getElementById('bannerZoomRange');
+      const posXRange = document.getElementById('bannerPosXRange');
+      const posYRange = document.getElementById('bannerPosYRange');
+      const canvasWrap = document.getElementById('bannerCanvasWrap');
+
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+          bannerCropState.img = null;
+          document.getElementById('bannerCropperPanel').classList.add('hidden');
+          return;
         }
-      } catch (err) {
-        showToast('Gagal mengubah urutan banner.', 'error');
-      }
+        if (file.size > 3 * 1024 * 1024) {
+          showToast('Ukuran gambar maksimal 3 MB.', 'warning');
+          fileInput.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            bannerCropState.img = img;
+            bannerCropState.fitMode = 'cover';
+            bannerCropState.zoom = 1;
+            bannerCropState.offsetX = 0;
+            bannerCropState.offsetY = 0;
+            syncCropperControlsUI();
+            document.getElementById('bannerCropperPanel').classList.remove('hidden');
+            drawBannerCropCanvas();
+            lucide.createIcons();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      zoomRange.addEventListener('input', () => {
+        bannerCropState.zoom = parseFloat(zoomRange.value) || 1;
+        document.getElementById('bannerZoomVal').textContent = Math.round(bannerCropState.zoom * 100) + '%';
+        drawBannerCropCanvas();
+      });
+
+      posXRange.addEventListener('input', () => {
+        bannerCropState.offsetX = parseFloat(posXRange.value) || 0;
+        drawBannerCropCanvas();
+      });
+
+      posYRange.addEventListener('input', () => {
+        bannerCropState.offsetY = parseFloat(posYRange.value) || 0;
+        drawBannerCropCanvas();
+      });
+
+      // Geser langsung pada kanvas (Mouse & Touch)
+      const startDrag = (clientX, clientY) => {
+        if (!bannerCropState.img) return;
+        bannerCropState.isDragging = true;
+        bannerCropState.lastX = clientX;
+        bannerCropState.lastY = clientY;
+      };
+      const moveDrag = (clientX, clientY) => {
+        if (!bannerCropState.isDragging || !bannerCropState.img) return;
+        const rect = canvasWrap.getBoundingClientRect();
+        const scaleX = BANNER_EXPORT_W / Math.max(1, rect.width);
+        const scaleY = BANNER_EXPORT_H / Math.max(1, rect.height);
+        const dx = (clientX - bannerCropState.lastX) * scaleX;
+        const dy = (clientY - bannerCropState.lastY) * scaleY;
+        bannerCropState.lastX = clientX;
+        bannerCropState.lastY = clientY;
+        bannerCropState.offsetX = Math.max(-400, Math.min(400, bannerCropState.offsetX + dx));
+        bannerCropState.offsetY = Math.max(-300, Math.min(300, bannerCropState.offsetY + dy));
+        posXRange.value = Math.round(bannerCropState.offsetX);
+        posYRange.value = Math.round(bannerCropState.offsetY);
+        drawBannerCropCanvas();
+      };
+      const endDrag = () => {
+        bannerCropState.isDragging = false;
+      };
+
+      canvasWrap.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      canvasWrap.addEventListener('touchstart', (e) => {
+        if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvasWrap.addEventListener('touchmove', (e) => {
+        if (bannerCropState.isDragging && e.touches[0]) {
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      canvasWrap.addEventListener('touchend', endDrag);
+    }
+
+    function setBannerFitMode(mode) {
+      bannerCropState.fitMode = mode;
+      bannerCropState.zoom = 1;
+      bannerCropState.offsetX = 0;
+      bannerCropState.offsetY = 0;
+      syncCropperControlsUI();
+      drawBannerCropCanvas();
+    }
+
+    function resetBannerCropper() {
+      bannerCropState.zoom = 1;
+      bannerCropState.offsetX = 0;
+      bannerCropState.offsetY = 0;
+      syncCropperControlsUI();
+      drawBannerCropCanvas();
+    }
+
+    function syncCropperControlsUI() {
+      document.getElementById('bannerZoomRange').value = bannerCropState.zoom;
+      document.getElementById('bannerZoomVal').textContent = Math.round(bannerCropState.zoom * 100) + '%';
+      document.getElementById('bannerPosXRange').value = Math.round(bannerCropState.offsetX);
+      document.getElementById('bannerPosYRange').value = Math.round(bannerCropState.offsetY);
+
+      const isCover = bannerCropState.fitMode === 'cover';
+      document.getElementById('btnFitCover').className = isCover
+        ? 'py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-royal-600 text-white transition'
+        : 'py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      document.getElementById('btnFitContain').className = !isCover
+        ? 'py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-royal-600 text-white transition'
+        : 'py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+    }
+
+    function drawBannerCropCanvas() {
+      const canvas = document.getElementById('bannerCropCanvas');
+      if (!canvas || !bannerCropState.img) return;
+      canvas.width = BANNER_EXPORT_W;
+      canvas.height = BANNER_EXPORT_H;
+      const ctx = canvas.getContext('2d');
+
+      // Latar belakang biru royal jika mode Contain atau gambar digeser melewati tepi
+      const grad = ctx.createLinearGradient(0, 0, BANNER_EXPORT_W, BANNER_EXPORT_H);
+      grad.addColorStop(0, '#2B3990');
+      grad.addColorStop(1, '#1E296B');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, BANNER_EXPORT_W, BANNER_EXPORT_H);
+
+      const img = bannerCropState.img;
+      const scaleW = BANNER_EXPORT_W / img.width;
+      const scaleH = BANNER_EXPORT_H / img.height;
+      const baseScale = bannerCropState.fitMode === 'cover'
+        ? Math.max(scaleW, scaleH)
+        : Math.min(scaleW, scaleH);
+
+      const finalScale = baseScale * bannerCropState.zoom;
+      const drawW = img.width * finalScale;
+      const drawH = img.height * finalScale;
+      const drawX = (BANNER_EXPORT_W - drawW) / 2 + bannerCropState.offsetX;
+      const drawY = (BANNER_EXPORT_H - drawH) / 2 + bannerCropState.offsetY;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    }
+
+    function exportCroppedBannerBase64() {
+      if (!bannerCropState.img) return '';
+      drawBannerCropCanvas();
+      const canvas = document.getElementById('bannerCropCanvas');
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      return dataUrl.split(',')[1] || '';
     }
 
     document.getElementById('bannerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!adminSession) return;
+      const maxBanners = appState.settings.max_banners || 5;
+      if (appState.banners.length >= maxBanners) {
+        showToast(`Maksimal ${maxBanners} banner tercapai.`, 'warning');
+        return;
+      }
+
       const judul_banner = document.getElementById('bannerTitleInput').value.trim();
       const subjudul = document.getElementById('bannerSubtitleInput').value.trim();
-      const imgInput = document.getElementById('bannerImageInput');
       const btn = document.getElementById('addBannerSubmitBtn');
-
       btn.disabled = true;
       btn.textContent = 'Mengunggah Banner...';
 
       try {
         let base64Data = '';
         let mime_type = 'image/jpeg';
-        if (imgInput.files && imgInput.files[0]) {
-          const f = imgInput.files[0];
-          if (f.size > 3 * 1024 * 1024) {
-            showToast('Ukuran gambar banner maksimal 3 MB.', 'warning');
-            return;
-          }
-          base64Data = await fileToBase64(f);
-          mime_type = f.type || mime_type;
+
+        if (bannerCropState.img) {
+          base64Data = exportCroppedBannerBase64();
         }
+
         const res = await callGasApi({
           action: 'addBanner',
           token: adminSession.token,
@@ -1810,31 +2051,55 @@
           base64Data,
           mime_type
         });
+
         if (res.status === 'SUCCESS') {
+          showToast('Banner berhasil ditambahkan!', 'success');
           document.getElementById('bannerForm').reset();
+          bannerCropState.img = null;
+          document.getElementById('bannerCropperPanel').classList.add('hidden');
           await syncPublicDashboard(true);
           renderBannerAdminList();
-          showToast('Banner berhasil ditambahkan!', 'success');
         } else {
           showToast(res.message || 'Gagal menambahkan banner.', 'error');
         }
       } catch (err) {
         showToast('Error: ' + err.message, 'error');
       } finally {
-        btn.disabled = appState.banners.length >= (appState.settings.max_banners || 5);
+        btn.disabled = appState.banners.length >= maxBanners;
         btn.textContent = '+ Tambah Banner ke Slideshow';
       }
     });
 
+    async function moveBanner(idx, dir) {
+      if (!adminSession) return;
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= appState.banners.length) return;
+
+      const list = [...appState.banners];
+      const temp = list[idx];
+      list[idx] = list[targetIdx];
+      list[targetIdx] = temp;
+      appState.banners = list;
+      renderCarousel();
+      renderBannerAdminList();
+
+      const orders = list.map((b, i) => ({ banner_id: b.banner_id, urutan: i + 1 }));
+      try {
+        await callGasApi({ action: 'updateBannerOrder', token: adminSession.token, orders });
+      } catch (err) {
+        showToast('Gagal menyimpan urutan banner.', 'error');
+      }
+    }
+
     function confirmDeleteBanner(bannerId) {
       if (!adminSession) return;
-      openConfirmModal('Hapus Banner', 'Yakin ingin menghapus banner ini dari slideshow?', async () => {
+      openConfirmModal('Hapus Banner', 'Yakin ingin menghapus gambar banner ini dari slideshow?', async () => {
         try {
           const res = await callGasApi({ action: 'deleteBanner', token: adminSession.token, banner_id: bannerId });
           if (res.status === 'SUCCESS') {
+            showToast('Banner berhasil dihapus.', 'success');
             await syncPublicDashboard(true);
             renderBannerAdminList();
-            showToast('Banner dihapus.', 'success');
           } else {
             showToast(res.message || 'Gagal menghapus banner.', 'error');
           }
@@ -1845,13 +2110,13 @@
     }
 
     // =========================================================================
-    // 11. KELOLA PASSWORD AKUN (KHUSUS ADMIN - SHEET Password_Akun)
+    // 11. KELOLA PASSWORD AKUN (KHUSUS ADMIN)
     // =========================================================================
     async function openPasswordModal() {
       if (!adminSession) return openModal('loginModal');
-      resetPasswordForm();
       openModal('passwordModal');
-      document.getElementById('passwordAdminList').innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Memuat daftar akun...</p>`;
+      const list = document.getElementById('passwordAdminList');
+      list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Memuat data akun...</p>`;
       try {
         const res = await callGasApi({ action: 'getPasswords', token: adminSession.token });
         if (res.status === 'SUCCESS') {
@@ -1859,13 +2124,14 @@
           renderPasswordList();
         }
       } catch (err) {
-        document.getElementById('passwordAdminList').innerHTML = `<p class="text-xs text-red-500 text-center py-4">Gagal memuat data akun.</p>`;
+        list.innerHTML = `<p class="text-xs text-red-500 text-center py-4">Gagal memuat daftar akun.</p>`;
       }
     }
 
     function renderPasswordList() {
       const list = document.getElementById('passwordAdminList');
-      document.getElementById('passwordCountBadge').textContent = `${appState.passwords.length} Akun`;
+      const badge = document.getElementById('passwordCountBadge');
+      badge.textContent = `${appState.passwords.length} Akun`;
 
       if (appState.passwords.length === 0) {
         list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl">Belum ada kredensial akun tersimpan.</p>`;
@@ -1875,11 +2141,11 @@
           return `
             <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
               <div class="flex items-start justify-between gap-2">
-                <div>
-                  <p class="text-xs font-extrabold text-slate-800">${escapeHtml(p.platform)}</p>
-                  ${p.note ? `<p class="text-[10px] text-slate-400">${escapeHtml(p.note)}</p>` : ''}
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(p.platform)}</p>
+                  <p class="text-[11px] text-slate-500 truncate">${escapeHtml(p.username)}</p>
                 </div>
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1 shrink-0">
                   <button type="button" onclick="editPassword('${escapeHtml(p.pw_id)}')" class="w-7 h-7 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 flex items-center justify-center" title="Edit">
                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                   </button>
@@ -1888,19 +2154,18 @@
                   </button>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
-                <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 flex items-center justify-between gap-1">
-                  <span class="truncate text-slate-600"><strong>User:</strong> ${escapeHtml(p.username)}</span>
-                  <button type="button" onclick="copyTextToClipboard('${escapeHtml(p.username)}', 'Username')" class="text-royal-600 hover:text-royal-800 shrink-0"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-                </div>
-                <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 flex items-center justify-between gap-1">
-                  <span class="truncate text-slate-600"><strong>Pass:</strong> ${isVisible ? escapeHtml(p.secret) : '••••••••'}</span>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="togglePasswordVisibility('${escapeHtml(p.pw_id)}')" class="text-slate-500 hover:text-slate-800"><i data-lucide="${isVisible ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i></button>
-                    <button type="button" onclick="copyTextToClipboard('${escapeHtml(p.secret)}', 'Password')" class="text-royal-600 hover:text-royal-800"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-                  </div>
+              <div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg">
+                <span class="text-xs font-mono text-slate-700 truncate">${isVisible ? escapeHtml(p.secret) : '••••••••••••'}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="togglePasswordVisibility('${escapeHtml(p.pw_id)}')" class="p-1 text-slate-500 hover:text-royal-600" title="Tampil/Sembunyikan">
+                    <i data-lucide="${isVisible ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="copyTextToClipboard('${escapeHtml(p.secret)}', 'Password')" class="p-1 text-slate-500 hover:text-royal-600" title="Salin Password">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
                 </div>
               </div>
+              ${p.note ? `<p class="text-[10px] text-slate-400">${escapeHtml(p.note)}</p>` : ''}
             </div>`;
         }).join('');
       }
@@ -2049,6 +2314,7 @@
     // Jalankan saat halaman dimuat
     window.addEventListener('DOMContentLoaded', () => {
       loadLocalCache();
+      initBannerCropperEvents();
       renderAll();
       startCarouselTimer();
       syncPublicDashboard(true);

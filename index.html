@@ -78,11 +78,12 @@
 
     /* Efek 3D halus pada ikon menu */
     .icon-3d-wrap {
-      filter: drop-shadow(0 8px 12px rgba(43, 57, 144, 0.16));
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 18px -6px rgba(43, 57, 144, 0.22);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
     }
     .menu-card:hover .icon-3d-wrap {
-      transform: translateY(-4px) scale(1.06);
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 12px 22px -6px rgba(43, 57, 144, 0.3);
     }
     .menu-card:active .icon-3d-wrap {
       transform: scale(0.95);
@@ -678,36 +679,46 @@
     let touchStartX = 0;
     let pendingConfirmCallback = null;
     let visiblePasswordIds = new Set();
+    let svgUidCounter = 0;
 
     // =========================================================================
     // 1. ASET IKON 3D SVG (TEMA ROYAL BLUE #2B3990 & VIBRANT ORANGE #F97316)
     // =========================================================================
-    function get3DIconSVG(iconKey, sizeClass = 'w-12 h-12') {
+    function get3DIconSVG(iconKey, sizePx = 46) {
+      const uid = ++svgUidCounter;
+      const sz = Number(sizePx) || 46;
+      const svgAttrs = `width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;min-width:${sz}px;min-height:${sz}px;display:block;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"`;
+
       const icons = {
         'id-card-3d': `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="6" y="14" width="52" height="38" rx="10" fill="url(#gradBlue1)"/>
+          <svg ${svgAttrs}>
+            <defs>
+              <linearGradient id="gb1_${uid}" x1="6" y1="14" x2="58" y2="52" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
+              </linearGradient>
+              <linearGradient id="go1_${uid}" x1="14" y1="23" x2="30" y2="41" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
+              </linearGradient>
+            </defs>
+            <rect x="6" y="14" width="52" height="38" rx="10" fill="url(#gb1_${uid})"/>
             <rect x="10" y="18" width="44" height="30" rx="7" fill="#FFFFFF" fill-opacity="0.14"/>
-            <rect x="14" y="23" width="16" height="18" rx="5" fill="url(#gradOrange1)"/>
+            <rect x="14" y="23" width="16" height="18" rx="5" fill="url(#go1_${uid})"/>
             <circle cx="22" cy="29.5" r="3.5" fill="#FFFFFF"/>
             <path d="M17.5 38C17.5 35.5 19.5 34 22 34C24.5 34 26.5 35.5 26.5 38" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
             <rect x="34" y="25" width="16" height="3.5" rx="1.75" fill="#FFFFFF"/>
             <rect x="34" y="32" width="12" height="3" rx="1.5" fill="#C7D2FE"/>
             <rect x="34" y="38" width="9" height="3" rx="1.5" fill="#C7D2FE"/>
             <rect x="25" y="9" width="14" height="7" rx="3.5" fill="#F97316"/>
-            <defs>
-              <linearGradient id="gradBlue1" x1="6" y1="14" x2="58" y2="52" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
-              </linearGradient>
-              <linearGradient id="gradOrange1" x1="14" y1="23" x2="30" y2="41" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
-              </linearGradient>
-            </defs>
           </svg>`,
         'calendar-3d': `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg ${svgAttrs}>
+            <defs>
+              <linearGradient id="gb2_${uid}" x1="8" y1="14" x2="56" y2="27" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#2B3990"/>
+              </linearGradient>
+            </defs>
             <rect x="8" y="14" width="48" height="42" rx="11" fill="#E0E7FF"/>
-            <path d="M8 25C8 18.9249 12.9249 14 19 14H45C51.0751 14 56 18.9249 56 25V27H8V25Z" fill="url(#gradBlue2)"/>
+            <path d="M8 25C8 18.9249 12.9249 14 19 14H45C51.0751 14 56 18.9249 56 25V27H8V25Z" fill="url(#gb2_${uid})"/>
             <rect x="19" y="8" width="6" height="11" rx="3" fill="#F97316"/>
             <rect x="39" y="8" width="6" height="11" rx="3" fill="#F97316"/>
             <rect x="15" y="33" width="9" height="7" rx="2.5" fill="#2B3990"/>
@@ -716,77 +727,72 @@
             <rect x="15" y="43" width="9" height="7" rx="2.5" fill="#3B4CC0" fill-opacity="0.45"/>
             <rect x="27.5" y="43" width="9" height="7" rx="2.5" fill="#F97316"/>
             <rect x="40" y="43" width="9" height="7" rx="2.5" fill="#3B4CC0" fill-opacity="0.45"/>
-            <defs>
-              <linearGradient id="gradBlue2" x1="8" y1="14" x2="56" y2="27" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#2B3990"/>
-              </linearGradient>
-            </defs>
           </svg>`,
         'book-3d': `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="13" y="10" width="38" height="44" rx="8" fill="url(#gradBlue3)"/>
-            <path d="M13 45C13 42.2386 15.2386 40 18 40H51V49C51 51.7614 48.7614 54 46 54H18C15.2386 54 13 51.7614 13 49V45Z" fill="#E0E7FF"/>
-            <rect x="19" y="45" width="26" height="3" rx="1.5" fill="#94A3B8"/>
-            <path d="M36 10H45V27L40.5 23.5L36 27V10Z" fill="url(#gradOrange3)"/>
-            <rect x="20" y="20" width="12" height="3.5" rx="1.75" fill="#FFFFFF" fill-opacity="0.9"/>
-            <rect x="20" y="27" width="10" height="3" rx="1.5" fill="#C7D2FE"/>
+          <svg ${svgAttrs}>
             <defs>
-              <linearGradient id="gradBlue3" x1="13" y1="10" x2="51" y2="54" gradientUnits="userSpaceOnUse">
+              <linearGradient id="gb3_${uid}" x1="13" y1="10" x2="51" y2="54" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
               </linearGradient>
-              <linearGradient id="gradOrange3" x1="36" y1="10" x2="45" y2="27" gradientUnits="userSpaceOnUse">
+              <linearGradient id="go3_${uid}" x1="36" y1="10" x2="45" y2="27" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
               </linearGradient>
             </defs>
+            <rect x="13" y="10" width="38" height="44" rx="8" fill="url(#gb3_${uid})"/>
+            <path d="M13 45C13 42.2386 15.2386 40 18 40H51V49C51 51.7614 48.7614 54 46 54H18C15.2386 54 13 51.7614 13 49V45Z" fill="#E0E7FF"/>
+            <rect x="19" y="45" width="26" height="3" rx="1.5" fill="#94A3B8"/>
+            <path d="M36 10H45V27L40.5 23.5L36 27V10Z" fill="url(#go3_${uid})"/>
+            <rect x="20" y="20" width="12" height="3.5" rx="1.75" fill="#FFFFFF" fill-opacity="0.9"/>
+            <rect x="20" y="27" width="10" height="3" rx="1.5" fill="#C7D2FE"/>
           </svg>`,
         'clipboard-3d': `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="12" y="13" width="40" height="44" rx="9" fill="url(#gradBlue4)"/>
+          <svg ${svgAttrs}>
+            <defs>
+              <linearGradient id="gb4_${uid}" x1="12" y1="13" x2="52" y2="57" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
+              </linearGradient>
+              <linearGradient id="go4_${uid}" x1="23" y1="8" x2="41" y2="18" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
+              </linearGradient>
+            </defs>
+            <rect x="12" y="13" width="40" height="44" rx="9" fill="url(#gb4_${uid})"/>
             <rect x="17" y="20" width="30" height="31" rx="5" fill="#FFFFFF"/>
-            <rect x="23" y="8" width="18" height="10" rx="4" fill="url(#gradOrange4)"/>
+            <rect x="23" y="8" width="18" height="10" rx="4" fill="url(#go4_${uid})"/>
             <circle cx="32" cy="13" r="2" fill="#FFFFFF"/>
             <path d="M22 30L25 33L30 27" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             <rect x="33" y="29" width="10" height="3" rx="1.5" fill="#2B3990"/>
             <path d="M22 40L25 43L30 37" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             <rect x="33" y="39" width="10" height="3" rx="1.5" fill="#94A3B8"/>
-            <defs>
-              <linearGradient id="gradBlue4" x1="12" y1="13" x2="52" y2="57" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
-              </linearGradient>
-              <linearGradient id="gradOrange4" x1="23" y1="8" x2="41" y2="18" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
-              </linearGradient>
-            </defs>
           </svg>`,
         'mentor-3d': `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="30" cy="23" r="11" fill="url(#gradBlue5)"/>
-            <path d="M11 51C11 41.6112 18.6112 34 28 34H32C41.3888 34 49 41.6112 49 51V53C49 54.6569 47.6569 56 46 56H14C12.3431 56 11 54.6569 11 53V51Z" fill="url(#gradBlue5)"/>
-            <circle cx="47" cy="21" r="9" fill="url(#gradOrange5)"/>
-            <path d="M47 16L48.5 19.2L52 19.6L49.4 22L50.1 25.5L47 23.8L43.9 25.5L44.6 22L42 19.6L45.5 19.2L47 16Z" fill="#FFFFFF"/>
+          <svg ${svgAttrs}>
             <defs>
-              <linearGradient id="gradBlue5" x1="11" y1="12" x2="49" y2="56" gradientUnits="userSpaceOnUse">
+              <linearGradient id="gb5_${uid}" x1="11" y1="12" x2="49" y2="56" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
               </linearGradient>
-              <linearGradient id="gradOrange5" x1="38" y1="12" x2="56" y2="30" gradientUnits="userSpaceOnUse">
+              <linearGradient id="go5_${uid}" x1="38" y1="12" x2="56" y2="30" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
               </linearGradient>
             </defs>
+            <circle cx="30" cy="23" r="11" fill="url(#gb5_${uid})"/>
+            <path d="M11 51C11 41.6112 18.6112 34 28 34H32C41.3888 34 49 41.6112 49 51V53C49 54.6569 47.6569 56 46 56H14C12.3431 56 11 54.6569 11 53V51Z" fill="url(#gb5_${uid})"/>
+            <circle cx="47" cy="21" r="9" fill="url(#go5_${uid})"/>
+            <path d="M47 16L48.5 19.2L52 19.6L49.4 22L50.1 25.5L47 23.8L43.9 25.5L44.6 22L42 19.6L45.5 19.2L47 16Z" fill="#FFFFFF"/>
           </svg>`,
         'briefcase-3d': `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="22" y="10" width="20" height="10" rx="4" stroke="#2B3990" stroke-width="4.5"/>
-            <rect x="8" y="18" width="48" height="36" rx="10" fill="url(#gradOrange6)"/>
-            <path d="M8 28C8 22.4772 12.4772 18 18 18H46C51.5228 18 56 22.4772 56 28V33H8V28Z" fill="url(#gradBlue6)"/>
-            <rect x="27" y="29" width="10" height="8" rx="3" fill="#FFFFFF"/>
+          <svg ${svgAttrs}>
             <defs>
-              <linearGradient id="gradBlue6" x1="8" y1="18" x2="56" y2="33" gradientUnits="userSpaceOnUse">
+              <linearGradient id="gb6_${uid}" x1="8" y1="18" x2="56" y2="33" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#3B4CC0"/><stop offset="1" stop-color="#212D75"/>
               </linearGradient>
-              <linearGradient id="gradOrange6" x1="8" y1="18" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+              <linearGradient id="go6_${uid}" x1="8" y1="18" x2="56" y2="54" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/>
               </linearGradient>
             </defs>
+            <rect x="22" y="10" width="20" height="10" rx="4" stroke="#2B3990" stroke-width="4.5"/>
+            <rect x="8" y="18" width="48" height="36" rx="10" fill="url(#go6_${uid})"/>
+            <path d="M8 28C8 22.4772 12.4772 18 18 18H46C51.5228 18 56 22.4772 56 28V33H8V28Z" fill="url(#gb6_${uid})"/>
+            <rect x="27" y="29" width="10" height="8" rx="3" fill="#FFFFFF"/>
           </svg>`
       };
       return icons[iconKey] || icons['book-3d'];
@@ -1201,9 +1207,9 @@
             onclick="openMenuSubView('${escapeHtml(menu.id)}')"
             class="menu-card group flex flex-col items-center text-center p-2.5 sm:p-3 rounded-2xl hover:bg-royal-50/60 transition focus:outline-none focus:ring-2 focus:ring-royal-400"
           >
-            <div class="relative mb-2 icon-3d-wrap">
-              ${get3DIconSVG(menu.icon, 'w-13 h-13 sm:w-14 sm:h-14')}
-              ${count > 0 ? `<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-vibrant-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">${count}</span>` : ''}
+            <div class="relative mb-2.5 icon-3d-wrap rounded-2xl bg-royal-50/80 border border-royal-100/80 flex items-center justify-center" style="width:58px;height:58px;">
+              ${get3DIconSVG(menu.icon, 44)}
+              ${count > 0 ? `<span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-vibrant-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">${count}</span>` : ''}
             </div>
             <span class="text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-royal-700 leading-tight line-clamp-2">${escapeHtml(menu.name)}</span>
           </button>`;
@@ -1245,7 +1251,7 @@
       const menu = appState.menus.find(m => String(m.id) === String(activeMenuId));
       if (!menu) return;
 
-      document.getElementById('activeMenuIconBox').innerHTML = get3DIconSVG(menu.icon, 'w-9 h-9');
+      document.getElementById('activeMenuIconBox').innerHTML = get3DIconSVG(menu.icon, 36);
       document.getElementById('activeMenuTitle').textContent = menu.name;
       document.getElementById('activeMenuDesc').textContent = menu.desc || 'Daftar sub-menu dan arsip digital.';
 

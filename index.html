@@ -115,11 +115,60 @@
       <!-- Bar Atas: Identitas Aplikasi -->
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-inner shrink-0">
-            <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="4" y="5" width="24" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.95"/>
-              <path d="M9.5 21V11.5L16 17L22.5 11.5V21" stroke="#2B3990" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="24" cy="8" r="3.5" fill="#F97316"/>
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white p-1.5 border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+            <img
+              src="Logo M Pinisi Biru Emas.png"
+              alt="Logo MALEBBI Pinisi Biru Emas"
+              class="w-full h-full object-contain"
+              onerror="this.classList.add('hidden'); document.getElementById('logoPinisiFallback').classList.remove('hidden');"
+            />
+            <!-- Fallback Vektor SVG Logo M Pinisi Biru Emas -->
+            <svg id="logoPinisiFallback" class="hidden w-full h-full" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo MALEBBI Pinisi Biru Emas">
+              <defs>
+                <linearGradient id="mBlueGrad" x1="10" y1="10" x2="110" y2="85" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0B3B9E"/>
+                  <stop offset="55%" stop-color="#07226B"/>
+                  <stop offset="100%" stop-color="#04154A"/>
+                </linearGradient>
+                <linearGradient id="mGoldGrad" x1="12" y1="15" x2="108" y2="88" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFE680"/>
+                  <stop offset="45%" stop-color="#F5B427"/>
+                  <stop offset="100%" stop-color="#B97109"/>
+                </linearGradient>
+                <linearGradient id="waveBlueGrad" x1="5" y1="75" x2="115" y2="88" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#07226B"/>
+                  <stop offset="45%" stop-color="#0E5CD6"/>
+                  <stop offset="100%" stop-color="#061D5C"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Bentuk Utama Huruf M Biru Royal -->
+              <path d="M10 26 C18 11, 36 10, 48 22 L66 45 L83 22 C88 16, 98 15, 111 17 C104 20, 102 26, 102 35 L102 74 L86 74 L86 41 L63 66 L44 42 L44 68 L26 68 L26 34 C26 24, 19 20, 10 26 Z" fill="url(#mBlueGrad)"/>
+
+              <!-- Pita Emas Melengkung & Diagonal M -->
+              <path d="M12 24 C22 14, 34 15, 43 26 L61 52 L58 57 L38 29 C30 20, 21 19, 12 24 Z" fill="url(#mGoldGrad)"/>
+              <path d="M58 59 L86 30 C92 24, 100 19, 110 17 C101 21, 95 27, 89 34 L62 63 Z" fill="url(#mGoldGrad)"/>
+
+              <!-- Ornamen Geometris Emas pada Pilar Kanan & Diagonal -->
+              <polygon points="40,21 44,25 40,29 36,25" fill="#F5B427"/>
+              <polygon points="48,30 52,34 48,38 44,34" fill="#F5B427"/>
+              <polygon points="55,39 59,43 55,47 51,43" fill="#F5B427"/>
+              <polygon points="94,34 99,39 94,44 89,39" fill="#F5B427"/>
+              <polygon points="94,46 99,51 94,56 89,51" fill="#F5B427"/>
+              <polygon points="94,58 99,63 94,68 89,63" fill="#F5B427"/>
+              <rect x="92.5" y="37.5" width="3" height="3" transform="rotate(45 94 39)" fill="#07226B"/>
+              <rect x="92.5" y="49.5" width="3" height="3" transform="rotate(45 94 51)" fill="#07226B"/>
+              <rect x="92.5" y="61.5" width="3" height="3" transform="rotate(45 94 63)" fill="#07226B"/>
+
+              <!-- Kapal Pinisi Emas (Layar & Lambung) -->
+              <path d="M15 58 C23 47, 30 39, 36 33 C33 43, 30 51, 27 57 C23 56, 19 56.5, 15 58 Z" fill="url(#mGoldGrad)"/>
+              <path d="M27 60 C31 49, 35 41, 39 36 C38 46, 37 54, 38 60 C34 59, 30 59, 27 60 Z" fill="url(#mGoldGrad)"/>
+              <path d="M39 34 C42 44, 45 53, 50 61 C45 60, 41 60, 38 60 C38.5 51, 38.5 42, 39 34 Z" fill="url(#mGoldGrad)"/>
+              <path d="M13 60 L58 68 C54 73, 47 75, 36 73 L20 69 C17 65, 15 62, 13 60 Z" fill="url(#mGoldGrad)" stroke="#07226B" stroke-width="1.2"/>
+
+              <!-- Ombak Laut Biru & Emas -->
+              <path d="M4 83 C16 69, 34 70, 50 77 C64 66, 78 65, 92 75 C100 80, 108 81, 116 78 C106 86, 94 86, 82 79 C70 72, 60 73, 49 82 C36 90, 22 86, 12 81 C9 80, 6 81, 4 83 Z" fill="url(#waveBlueGrad)"/>
+              <path d="M51 87 C64 76, 77 75, 91 81 C100 85, 108 84, 116 80 C108 88, 97 90, 84 85 C73 81, 63 81, 51 87 Z" fill="url(#mGoldGrad)"/>
             </svg>
           </div>
           <div>
@@ -205,29 +254,28 @@
       <div class="flex items-center justify-between mb-4">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-slate-800">Menu Layanan & Arsip</h2>
-          <p class="text-[11px] sm:text-xs text-slate-500">Pilih kategori untuk masuk ke sub-menu berkas</p>
+          <p class="text-[11px] sm:text-xs text-slate-500">Pilih kategori untuk melihat profil & arsip berkas</p>
         </div>
         <span id="totalFilesBadge" class="text-[11px] font-bold text-royal-600 bg-royal-50 px-2.5 py-1 rounded-full">0 Berkas</span>
       </div>
 
-      <!-- Grid 3x2 -->
-      <div id="menuGrid" class="grid grid-cols-3 gap-y-5 gap-x-3 sm:gap-5"></div>
+      <div id="menuGrid" class="grid grid-cols-3 gap-y-5 gap-x-3"></div>
     </section>
 
-    <!-- HALAMAN SUB-MENU & FILE VIEWER (MUNCUL SAAT IKON MENU DIKLIK) -->
+    <!-- HALAMAN DETAIL MENU & DAFTAR BERKAS (TERSEMBUNYI SAAT DI DASHBOARD UTAMA) -->
     <section id="fileViewerSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 space-y-4">
-      <!-- Bar Navigasi Kembali ke Dashboard -->
-      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+      <!-- Bar Navigasi Atas -->
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
         <button
           type="button"
           onclick="closeFileViewer()"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95"
+          class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition active:scale-95"
         >
           <i data-lucide="arrow-left" class="w-4 h-4"></i>
           <span>Kembali ke Dashboard</span>
         </button>
 
-        <!-- Tombol Upload Berkas (Hanya Admin) -->
+        <!-- Tombol Upload Berkas (Hanya Admin, disembunyikan pada Identitas Guru) -->
         <button
           id="btnAddFileInViewer"
           type="button"
@@ -237,6 +285,17 @@
           <i data-lucide="upload-cloud" class="w-4 h-4"></i>
           <span>Upload Berkas</span>
         </button>
+
+        <!-- Tombol Edit Identitas Guru (Hanya Admin saat membuka MENU-01) -->
+        <button
+          id="btnEditTeacherProfile"
+          type="button"
+          onclick="openTeacherProfileModal()"
+          class="hidden px-3.5 py-1.5 rounded-xl bg-vibrant-500 hover:bg-vibrant-600 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95"
+        >
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+          <span>Edit Identitas</span>
+        </button>
       </div>
 
       <!-- Header Menu Aktif -->
@@ -244,24 +303,18 @@
         <div id="activeMenuIconBox" class="w-12 h-12 rounded-xl bg-royal-50 flex items-center justify-center shrink-0"></div>
         <div>
           <h3 id="activeMenuTitle" class="text-base font-extrabold text-slate-800">Semua Berkas</h3>
-          <p id="activeMenuDesc" class="text-xs text-slate-500 mt-0.5">Menampilkan sub-menu dan arsip digital pada kategori terpilih.</p>
+          <p id="activeMenuDesc" class="text-xs text-slate-500 mt-0.5">Menampilkan daftar berkas yang diunggah pada kategori terpilih.</p>
         </div>
       </div>
 
-      <!-- Daftar Sub-Menu Kategori -->
-      <div class="space-y-2">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pilih Sub-Menu</p>
-        <div id="subMenuGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-      </div>
+      <!-- Wadah Khusus Identitas Guru (Read-Only untuk Publik, Edit khusus Admin) -->
+      <div id="teacherProfileContainer" class="hidden space-y-4"></div>
 
-      <!-- Filter 7 Jurusan (DKV, ML, AKL, MPLB, PMS, LP, LPS) -->
-      <div class="space-y-1.5 pt-1 border-t border-slate-100">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Filter Jurusan</p>
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="jurusanFilterBar"></div>
+      <!-- Wadah Daftar Berkas (Untuk Mapel/Rombel, RPM/Bahan Ajar, Wali Kelas, Guru Wali, Projek) -->
+      <div id="standardMenuContent" class="space-y-3">
+        <!-- Daftar Berkas -->
+        <div id="fileListContainer" class="space-y-2.5"></div>
       </div>
-
-      <!-- Daftar Berkas -->
-      <div id="fileListContainer" class="space-y-2.5"></div>
     </section>
 
     <!-- FOOTER RINGKAS -->
@@ -344,39 +397,20 @@
           <input id="fileNameInput" type="text" required placeholder="Contoh: Modul Ajar Informatika.pdf" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="fileMenuSelect" class="block text-xs font-bold text-slate-700 mb-1">Menu Dashboard *</label>
-            <select id="fileMenuSelect" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-royal-500"></select>
-          </div>
-          <div>
-            <label for="fileSubMenuSelect" class="block text-xs font-bold text-slate-700 mb-1">Sub-Menu *</label>
-            <select id="fileSubMenuSelect" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-royal-500"></select>
-          </div>
+        <div>
+          <label for="fileMenuSelect" class="block text-xs font-bold text-slate-700 mb-1">Kategori Menu *</label>
+          <select id="fileMenuSelect" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-royal-500"></select>
         </div>
 
         <div>
-          <label for="fileJurusanSelect" class="block text-xs font-bold text-slate-700 mb-1">Jurusan / Rombel *</label>
-          <select id="fileJurusanSelect" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-royal-500">
-            <option value="Umum">Umum (Semua)</option>
-            <option value="DKV">DKV</option>
-            <option value="ML">ML</option>
-            <option value="AKL">AKL</option>
-            <option value="MPLB">MPLB</option>
-            <option value="PMS">PMS</option>
-            <option value="LP">LP</option>
-            <option value="LPS">LPS</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="fileDescInput" class="block text-xs font-bold text-slate-700 mb-1">Keterangan</label>
+          <label for="fileDescInput" class="block text-xs font-bold text-slate-700 mb-1">Keterangan (Opsional)</label>
           <textarea id="fileDescInput" rows="2" placeholder="Deskripsi singkat isi dokumen..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-royal-500"></textarea>
         </div>
 
         <div id="fileUploadInputGroup">
-          <label for="fileActualInput" class="block text-xs font-bold text-slate-700 mb-1">Pilih File (Opsional, maks. 10 MB)</label>
-          <input id="fileActualInput" type="file" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-royal-50 file:text-royal-600 hover:file:bg-royal-100" />
+          <label for="fileActualInput" class="block text-xs font-bold text-slate-700 mb-1">Pilih File (Semua format didukung, maks. 10 MB)</label>
+          <input id="fileActualInput" type="file" accept="*/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-royal-50 file:text-royal-600 hover:file:bg-royal-100" />
+          <p class="text-[10px] text-slate-400 mt-1">Mendukung PDF, Word, Excel, PowerPoint, Gambar, Video, ZIP, dan format lainnya.</p>
         </div>
 
         <div>
@@ -607,7 +641,7 @@
       <div class="p-5 space-y-3.5 text-xs text-slate-600 leading-relaxed">
         <div class="flex gap-3">
           <span class="w-6 h-6 rounded-full bg-royal-100 text-royal-700 font-extrabold flex items-center justify-center shrink-0">1</span>
-          <p><strong class="text-slate-800">Akses Publik Tanpa Login:</strong> Klik salah satu ikon menu utama untuk masuk ke daftar sub-menu, filter jurusan, melihat pratinjau, atau mengunduh berkas secara langsung.</p>
+          <p><strong class="text-slate-800">Akses Publik Tanpa Login:</strong> Klik salah satu ikon menu utama untuk langsung melihat, membuka, dan mengunduh berkas berbagai format secara terbuka tanpa perlu login.</p>
         </div>
         <div class="flex gap-3">
           <span class="w-6 h-6 rounded-full bg-royal-100 text-royal-700 font-extrabold flex items-center justify-center shrink-0">2</span>
@@ -641,6 +675,105 @@
   </div>
 
   <!-- =====================================================================
+       MODAL 8: EDIT IDENTITAS GURU (KHUSUS ADMIN / GURU LOGIN)
+       ===================================================================== -->
+  <div id="teacherProfileModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-modal">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-royal-600 text-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+            <i data-lucide="user-pen" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold">Edit Identitas Guru</h3>
+            <p class="text-[11px] text-royal-100">Perubahan hanya dapat dilakukan oleh Admin/Guru</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('teacherProfileModal')" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="teacherProfileForm" class="p-5 overflow-y-auto space-y-3.5">
+        <div>
+          <label for="tpNamaInput" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap & Gelar *</label>
+          <input id="tpNamaInput" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="tpNipInput" class="block text-xs font-bold text-slate-700 mb-1">NIP</label>
+            <input id="tpNipInput" type="text" placeholder="-" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
+          </div>
+          <div>
+            <label for="tpNuptkInput" class="block text-xs font-bold text-slate-700 mb-1">NUPTK</label>
+            <input id="tpNuptkInput" type="text" placeholder="-" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="tpJabatanInput" class="block text-xs font-bold text-slate-700 mb-1">Jabatan / Tugas</label>
+            <input id="tpJabatanInput" type="text" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
+          </div>
+          <div>
+            <label for="tpMapelInput" class="block text-xs font-bold text-slate-700 mb-1">Mata Pelajaran / Fase</label>
+            <input id="tpMapelInput" type="text" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="tpSekolahInput" class="block text-xs font-bold text-slate-700 mb-1">Satuan Pendidikan</label>
+            <input id="tpSekolahInput" type="text" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
+          </div>
+          <div>
+            <label for="tpPangkatInput" class="block text-xs font-bold text-slate-700 mb-1">Pangkat / Golongan</label>
+            <input id="tpPangkatInput" type="text" placeholder="-" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="tpPendidikanInput" class="block text-xs font-bold text-slate-700 mb-1">Pendidikan Terakhir</label>
+            <input id="tpPendidikanInput" type="text" placeholder="-" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
+          </div>
+          <div>
+            <label for="tpHpInput" class="block text-xs font-bold text-slate-700 mb-1">No. HP / WhatsApp</label>
+            <input id="tpHpInput" type="text" placeholder="08..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="tpEmailInput" class="block text-xs font-bold text-slate-700 mb-1">Email</label>
+            <input id="tpEmailInput" type="text" placeholder="nama@guru.smk.belajar.id" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
+          </div>
+          <div>
+            <label for="tpAlamatInput" class="block text-xs font-bold text-slate-700 mb-1">Alamat / Domisili</label>
+            <input id="tpAlamatInput" type="text" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="tpMottoInput" class="block text-xs font-bold text-slate-700 mb-1">Motto / Deskripsi Singkat</label>
+          <textarea id="tpMottoInput" rows="2" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500"></textarea>
+        </div>
+
+        <div>
+          <label for="tpFotoInput" class="block text-xs font-bold text-slate-700 mb-1">Ganti Foto Profil (Opsional, JPG/PNG/WEBP maks. 2 MB)</label>
+          <input id="tpFotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-royal-50 file:text-royal-600 hover:file:bg-royal-100" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('teacherProfileModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Batal</button>
+          <button type="submit" id="saveTeacherProfileBtn" class="px-5 py-2.5 rounded-xl bg-vibrant-500 hover:bg-vibrant-600 text-white text-xs font-bold shadow-sm transition">Simpan Identitas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        LOGIKA APLIKASI MALEBBI (FRONTEND + KONEKSI GAS API)
        ===================================================================== -->
   <script>
@@ -661,8 +794,8 @@
         id: 'MENU-01',
         name: 'Identitas Guru',
         icon: 'id-card-3d',
-        desc: 'Biodata pendidik, SK pembagian tugas, sertifikat, dan portofolio guru.',
-        subMenus: ['Biodata & Profil', 'SK Pembagian Tugas', 'Sertifikat & Portofolio']
+        desc: 'Profil resmi pendidik Ibu Sukmawati — UPT SMKN 1 Parepare.',
+        subMenus: []
       },
       {
         id: 'MENU-02',
@@ -714,7 +847,24 @@
       banners: [],
       files: [],
       passwords: [],
-      auditLogs: []
+      auditLogs: [],
+      teacherProfile: {
+        profile_id: 'PROF-001',
+        nama_lengkap: 'Sukmawati',
+        nip: '-',
+        nuptk: '-',
+        jabatan: 'Guru Mata Pelajaran',
+        satuan_pendidikan: 'UPT SMKN 1 Parepare',
+        mata_pelajaran: 'Informatika (Fase E)',
+        pangkat_golongan: '-',
+        pendidikan_terakhir: '-',
+        email: '-',
+        no_hp: '085696313152',
+        alamat: 'Kota Parepare, Sulawesi Selatan',
+        motto: 'Mengabdi dengan sepenuh hati untuk mencetak generasi cerdas dan berkarakter.',
+        foto_drive_id: '',
+        foto_url: ''
+      }
     };
 
     let adminSession = null; // { token, username, nama_lengkap }
@@ -960,6 +1110,7 @@
             if (Array.isArray(parsed.menus) && parsed.menus.length) appState.menus = parsed.menus;
             if (Array.isArray(parsed.banners)) appState.banners = parsed.banners;
             if (Array.isArray(parsed.files)) appState.files = parsed.files;
+            if (parsed.teacherProfile) appState.teacherProfile = { ...appState.teacherProfile, ...parsed.teacherProfile };
           }
         }
         const savedSession = sessionStorage.getItem(SESSION_KEY);
@@ -975,7 +1126,8 @@
           settings: appState.settings,
           menus: appState.menus,
           banners: appState.banners,
-          files: appState.files
+          files: appState.files,
+          teacherProfile: appState.teacherProfile
         }));
       } catch (e) {}
     }
@@ -1020,6 +1172,9 @@
           }
           if (Array.isArray(data.files)) {
             appState.files = data.files;
+          }
+          if (data.teacherProfile) {
+            appState.teacherProfile = { ...appState.teacherProfile, ...data.teacherProfile };
           }
           saveLocalCache();
           renderAll();
@@ -1281,7 +1436,8 @@
       totalBadge.textContent = `${appState.files.length} Berkas`;
 
       grid.innerHTML = appState.menus.map(m => {
-        const count = appState.files.filter(f => String(f.menu_id) === String(m.id)).length;
+        const isTeacherProfile = String(m.id) === 'MENU-01';
+        const count = isTeacherProfile ? 0 : appState.files.filter(f => String(f.menu_id) === String(m.id)).length;
         return `
           <button
             type="button"
@@ -1349,9 +1505,18 @@
         DOC: 'bg-blue-50 text-blue-600 border-blue-100',
         XLSX: 'bg-emerald-50 text-emerald-600 border-emerald-100',
         XLS: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+        CSV: 'bg-emerald-50 text-emerald-600 border-emerald-100',
         PPTX: 'bg-orange-50 text-orange-600 border-orange-100',
+        PPT: 'bg-orange-50 text-orange-600 border-orange-100',
         PNG: 'bg-purple-50 text-purple-600 border-purple-100',
-        JPG: 'bg-purple-50 text-purple-600 border-purple-100'
+        JPG: 'bg-purple-50 text-purple-600 border-purple-100',
+        JPEG: 'bg-purple-50 text-purple-600 border-purple-100',
+        WEBP: 'bg-purple-50 text-purple-600 border-purple-100',
+        MP4: 'bg-pink-50 text-pink-600 border-pink-100',
+        MP3: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+        ZIP: 'bg-amber-50 text-amber-700 border-amber-100',
+        RAR: 'bg-amber-50 text-amber-700 border-amber-100',
+        TXT: 'bg-slate-100 text-slate-600 border-slate-200'
       };
       return { ext, cls: map[ext] || 'bg-royal-50 text-royal-600 border-royal-100' };
     }
@@ -1360,63 +1525,38 @@
       const menu = appState.menus.find(m => String(m.id) === String(activeMenuId));
       if (!menu) return;
 
+      const isTeacherProfileMenu = String(menu.id) === 'MENU-01';
       document.getElementById('activeMenuIconBox').innerHTML = get3DIconSvg(menu.icon, 36);
       document.getElementById('activeMenuTitle').textContent = menu.name;
-      document.getElementById('activeMenuDesc').textContent = menu.desc || '';
+      document.getElementById('activeMenuDesc').textContent = isTeacherProfileMenu
+        ? 'Profil resmi pendidik'
+        : (menu.desc || 'Daftar berkas yang diunggah pada kategori ini.');
 
       const addBtn = document.getElementById('btnAddFileInViewer');
+      const editProfileBtn = document.getElementById('btnEditTeacherProfile');
+      const profileContainer = document.getElementById('teacherProfileContainer');
+      const standardContent = document.getElementById('standardMenuContent');
+
+      if (isTeacherProfileMenu) {
+        addBtn.classList.add('hidden');
+        standardContent.classList.add('hidden');
+        profileContainer.classList.remove('hidden');
+        if (adminSession) editProfileBtn.classList.remove('hidden');
+        else editProfileBtn.classList.add('hidden');
+        renderTeacherProfileView();
+        lucide.createIcons();
+        return;
+      }
+
+      editProfileBtn.classList.add('hidden');
+      profileContainer.classList.add('hidden');
+      standardContent.classList.remove('hidden');
+
       if (adminSession) addBtn.classList.remove('hidden');
       else addBtn.classList.add('hidden');
 
-      // Render daftar Sub-Menu
-      const subMenus = ['Semua', ...(menu.subMenus || [])];
-      const subGrid = document.getElementById('subMenuGrid');
-      subGrid.innerHTML = subMenus.map(sub => {
-        const isActive = activeSubMenu === sub;
-        const cnt = appState.files.filter(f =>
-          String(f.menu_id) === String(menu.id) &&
-          (sub === 'Semua' || String(f.sub_menu || '') === sub)
-        ).length;
-        return `
-          <button
-            type="button"
-            onclick="selectSubMenu('${escapeHtml(sub)}')"
-            class="px-3 py-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
-              isActive
-                ? 'bg-royal-600 border-royal-600 text-white shadow-sm'
-                : 'bg-slate-50 border-slate-200/80 text-slate-700 hover:bg-royal-50 hover:border-royal-200'
-            }"
-          >
-            <span class="text-xs font-bold truncate">${escapeHtml(sub)}</span>
-            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shrink-0 ${
-              isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500'
-            }">${cnt}</span>
-          </button>`;
-      }).join('');
-
-      // Render filter Jurusan
-      const jurusans = ['Semua', ...(appState.settings.jurusan_list || ['Umum', 'DKV', 'ML', 'AKL', 'MPLB', 'PMS', 'LP', 'LPS'])];
-      document.getElementById('jurusanFilterBar').innerHTML = jurusans.map(j => {
-        const isActive = activeJurusan === j;
-        return `
-          <button
-            type="button"
-            onclick="selectJurusan('${escapeHtml(j)}')"
-            class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${
-              isActive
-                ? 'bg-royal-600 text-white shadow-sm'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }"
-          >${escapeHtml(j)}</button>`;
-      }).join('');
-
-      // Filter berkas
-      const filtered = appState.files.filter(f => {
-        if (String(f.menu_id) !== String(menu.id)) return false;
-        if (activeSubMenu !== 'Semua' && String(f.sub_menu || '') !== activeSubMenu) return false;
-        if (activeJurusan !== 'Semua' && String(f.jurusan || 'Umum') !== activeJurusan) return false;
-        return true;
-      });
+      // Hanya tampilkan berkas yang diupload pada kategori menu ini
+      const filtered = appState.files.filter(f => String(f.menu_id) === String(menu.id));
 
       const listEl = document.getElementById('fileListContainer');
       if (filtered.length === 0) {
@@ -1425,8 +1565,8 @@
             <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
               <i data-lucide="folder-open" class="w-5 h-5"></i>
             </div>
-            <p class="text-xs font-bold text-slate-600">Belum ada berkas pada sub-menu ini</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Silakan pilih sub-menu atau filter jurusan lain.</p>
+            <p class="text-xs font-bold text-slate-600">Belum ada berkas yang diunggah</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${adminSession ? 'Klik tombol Upload Berkas di atas untuk menambahkan file.' : 'Berkas yang diunggah Guru/Admin akan tampil di sini.'}</p>
           </div>`;
       } else {
         listEl.innerHTML = filtered.map(f => {
@@ -1438,11 +1578,10 @@
                   ${escapeHtml(badge.ext)}
                 </div>
                 <div class="min-w-0">
-                  <h4 class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${escapeHtml(f.nama_file)}</h4>
-                  ${f.keterangan ? `<p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${escapeHtml(f.keterangan)}</p>` : ''}
+                  <h4 class="text-xs sm:text-sm font-extrabold text-slate-800 break-words">${escapeHtml(f.nama_file)}</h4>
+                  ${f.keterangan ? `<p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">${escapeHtml(f.keterangan)}</p>` : ''}
                   <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] font-semibold text-slate-400">
-                    ${f.sub_menu ? `<span class="px-2 py-0.5 rounded-md bg-orange-50 text-vibrant-600 font-bold">${escapeHtml(f.sub_menu)}</span>` : ''}
-                    <span class="px-2 py-0.5 rounded-md bg-royal-50 text-royal-600 font-bold">${escapeHtml(f.jurusan || 'Umum')}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold">${escapeHtml(badge.ext)}</span>
                     ${f.ukuran_kb ? `<span>• ${escapeHtml(f.ukuran_kb)} KB</span>` : ''}
                     <span>• ${escapeHtml(formatShortDate(f.created_at))}</span>
                   </div>
@@ -1450,14 +1589,34 @@
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                <button
-                  type="button"
-                  onclick="openPreviewModal('${escapeHtml(f.file_id)}')"
-                  class="px-3 py-1.5 rounded-xl bg-royal-50 hover:bg-royal-100 text-royal-700 text-xs font-bold flex items-center gap-1.5 transition"
-                >
-                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                  <span>Lihat</span>
-                </button>
+                ${f.view_url ? `
+                  <a
+                    href="${escapeHtml(f.view_url)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="px-3 py-1.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold flex items-center gap-1.5 transition"
+                  >
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <span>Buka</span>
+                  </a>` : `
+                  <button
+                    type="button"
+                    onclick="openPreviewModal('${escapeHtml(f.file_id)}')"
+                    class="px-3 py-1.5 rounded-xl bg-royal-50 hover:bg-royal-100 text-royal-700 text-xs font-bold flex items-center gap-1.5 transition"
+                  >
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span>Detail</span>
+                  </button>`}
+                ${(f.download_url || f.view_url) ? `
+                  <a
+                    href="${escapeHtml(f.download_url || f.view_url)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Unduh Berkas"
+                    class="w-8 h-8 rounded-xl bg-royal-50 hover:bg-royal-100 text-royal-700 flex items-center justify-center transition"
+                  >
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  </a>` : ''}
                 ${f.view_url ? `
                   <button
                     type="button"
@@ -1491,6 +1650,151 @@
       lucide.createIcons();
     }
 
+    // =========================================================================
+    // 6B. RENDER & EDIT IDENTITAS GURU (IBU SUKMAWATI)
+    // =========================================================================
+    function renderTeacherProfileView() {
+      const p = appState.teacherProfile || {};
+      const container = document.getElementById('teacherProfileContainer');
+      const fotoDriveId = p.foto_drive_id ? String(p.foto_drive_id).trim() : '';
+      const fotoUrl = fotoDriveId
+        ? `https://lh3.googleusercontent.com/d/${fotoDriveId}=w800`
+        : String(p.foto_url || '').trim();
+
+      const infoItems = [
+        { icon: 'id-card', label: 'NIP', value: p.nip || '-' },
+        { icon: 'badge-check', label: 'NUPTK', value: p.nuptk || '-' },
+        { icon: 'briefcase', label: 'Jabatan / Tugas', value: p.jabatan || 'Guru Mata Pelajaran' },
+        { icon: 'book-open', label: 'Mata Pelajaran / Fase', value: p.mata_pelajaran || 'Informatika (Fase E)' },
+        { icon: 'school', label: 'Satuan Pendidikan', value: p.satuan_pendidikan || 'UPT SMKN 1 Parepare' },
+        { icon: 'award', label: 'Pangkat / Golongan', value: p.pangkat_golongan || '-' },
+        { icon: 'graduation-cap', label: 'Pendidikan Terakhir', value: p.pendidikan_terakhir || '-' },
+        { icon: 'mail', label: 'Email', value: p.email || '-' },
+        { icon: 'phone', label: 'No. HP / WhatsApp', value: p.no_hp || '-' },
+        { icon: 'map-pin', label: 'Alamat / Domisili', value: p.alamat || '-' }
+      ];
+
+      container.innerHTML = `
+        <div class="rounded-2xl overflow-hidden border border-royal-100 bg-gradient-to-br from-royal-600 via-royal-700 to-royal-800 text-white p-5 shadow-md">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
+            <div class="w-24 h-24 rounded-2xl bg-white/15 border-2 border-white/40 overflow-hidden flex items-center justify-center shrink-0 shadow-lg">
+              ${fotoUrl
+                ? `<img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(p.nama_lengkap || 'Sukmawati')}" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="handleBannerImgError(this, '${escapeHtml(fotoDriveId)}')" />`
+                : `<span class="text-3xl font-extrabold text-white tracking-tight">${escapeHtml((p.nama_lengkap || 'S').charAt(0).toUpperCase())}</span>`}
+            </div>
+            <div class="min-w-0 space-y-1.5 flex-1">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-vibrant-500 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                <i data-lucide="shield-check" class="w-3 h-3"></i> Identitas Resmi Guru
+              </span>
+              <h4 class="text-lg sm:text-xl font-extrabold leading-tight">${escapeHtml(p.nama_lengkap || 'Sukmawati')}</h4>
+              <p class="text-xs text-royal-100 font-semibold">${escapeHtml(p.jabatan || 'Guru Mata Pelajaran')} • ${escapeHtml(p.satuan_pendidikan || 'UPT SMKN 1 Parepare')}</p>
+              ${p.motto ? `<p class="text-[11px] text-white/85 italic pt-1">"${escapeHtml(p.motto)}"</p>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${infoItems.map(item => `
+            <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/80 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-royal-50 text-royal-600 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(item.label)}</p>
+                <p class="text-xs font-bold text-slate-800 break-words mt-0.5">${escapeHtml(item.value)}</p>
+              </div>
+            </div>`).join('')}
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1 text-[11px] text-slate-400">
+          <span class="inline-flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
+            ${adminSession ? 'Mode Admin aktif — klik tombol Edit Identitas di atas untuk mengubah data.' : 'Tampilan hanya baca (Read-Only). Perubahan data hanya melalui login Admin/Guru.'}
+          </span>
+        </div>`;
+    }
+
+    function openTeacherProfileModal() {
+      if (!adminSession) return openModal('loginModal');
+      const p = appState.teacherProfile || {};
+      document.getElementById('teacherProfileForm').reset();
+      document.getElementById('tpNamaInput').value = p.nama_lengkap || 'Sukmawati';
+      document.getElementById('tpNipInput').value = p.nip || '-';
+      document.getElementById('tpNuptkInput').value = p.nuptk || '-';
+      document.getElementById('tpJabatanInput').value = p.jabatan || 'Guru Mata Pelajaran';
+      document.getElementById('tpMapelInput').value = p.mata_pelajaran || 'Informatika (Fase E)';
+      document.getElementById('tpSekolahInput').value = p.satuan_pendidikan || 'UPT SMKN 1 Parepare';
+      document.getElementById('tpPangkatInput').value = p.pangkat_golongan || '-';
+      document.getElementById('tpPendidikanInput').value = p.pendidikan_terakhir || '-';
+      document.getElementById('tpEmailInput').value = p.email || '-';
+      document.getElementById('tpHpInput').value = p.no_hp || '';
+      document.getElementById('tpAlamatInput').value = p.alamat || '';
+      document.getElementById('tpMottoInput').value = p.motto || '';
+      openModal('teacherProfileModal');
+    }
+
+    document.getElementById('teacherProfileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!adminSession) return;
+
+      const btn = document.getElementById('saveTeacherProfileBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const fotoInput = document.getElementById('tpFotoInput');
+        const fotoFile = fotoInput.files && fotoInput.files[0];
+        let fotoBase64 = '';
+        let fotoMimeType = 'image/jpeg';
+
+        if (fotoFile) {
+          if (fotoFile.size > 2 * 1024 * 1024) {
+            showToast('Ukuran foto profil maksimal 2 MB.', 'warning');
+            return;
+          }
+          fotoBase64 = await fileToBase64(fotoFile);
+          fotoMimeType = fotoFile.type || 'image/jpeg';
+        }
+
+        const res = await callGasApi({
+          action: 'saveTeacherProfile',
+          token: adminSession.token,
+          nama_lengkap: document.getElementById('tpNamaInput').value.trim(),
+          nip: document.getElementById('tpNipInput').value.trim(),
+          nuptk: document.getElementById('tpNuptkInput').value.trim(),
+          jabatan: document.getElementById('tpJabatanInput').value.trim(),
+          mata_pelajaran: document.getElementById('tpMapelInput').value.trim(),
+          satuan_pendidikan: document.getElementById('tpSekolahInput').value.trim(),
+          pangkat_golongan: document.getElementById('tpPangkatInput').value.trim(),
+          pendidikan_terakhir: document.getElementById('tpPendidikanInput').value.trim(),
+          email: document.getElementById('tpEmailInput').value.trim(),
+          no_hp: document.getElementById('tpHpInput').value.trim(),
+          alamat: document.getElementById('tpAlamatInput').value.trim(),
+          motto: document.getElementById('tpMottoInput').value.trim(),
+          fotoBase64,
+          fotoMimeType
+        });
+
+        if (res.status === 'SUCCESS') {
+          if (res.teacherProfile) {
+            appState.teacherProfile = { ...appState.teacherProfile, ...res.teacherProfile };
+            saveLocalCache();
+          }
+          closeModal('teacherProfileModal');
+          renderTeacherProfileView();
+          lucide.createIcons();
+          showToast('Identitas Guru berhasil diperbarui!', 'success');
+        } else {
+          showToast(res.message || 'Gagal memperbarui Identitas Guru.', 'error');
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Identitas';
+      }
+    });
+
     function openPreviewModal(fileId) {
       const f = appState.files.find(x => String(x.file_id) === String(fileId));
       if (!f) return;
@@ -1504,12 +1808,12 @@
           </div>
           <div class="min-w-0">
             <h4 class="text-sm font-extrabold text-slate-800 break-words">${escapeHtml(f.nama_file)}</h4>
-            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(f.nama_menu || '')}${f.sub_menu ? ' • ' + escapeHtml(f.sub_menu) : ''}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(f.nama_menu || '')}</p>
           </div>
         </div>
 
         <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 space-y-1.5 border border-slate-100">
-          <p><strong class="text-slate-700">Jurusan / Rombel:</strong> ${escapeHtml(f.jurusan || 'Umum')}</p>
+          <p><strong class="text-slate-700">Format:</strong> ${escapeHtml(badge.ext)}</p>
           <p><strong class="text-slate-700">Keterangan:</strong> ${escapeHtml(f.keterangan || 'Tidak ada keterangan tambahan.')}</p>
           <p><strong class="text-slate-700">Diunggah:</strong> ${escapeHtml(formatShortDate(f.created_at))}${f.ukuran_kb ? ' (' + escapeHtml(f.ukuran_kb) + ' KB)' : ''}</p>
         </div>
@@ -1546,6 +1850,7 @@
 
       const matchedMenus = appState.menus.filter(m =>
         m.name.toLowerCase().includes(q) ||
+        (String(m.id) === 'MENU-01' && String((appState.teacherProfile && appState.teacherProfile.nama_lengkap) || 'sukmawati').toLowerCase().includes(q)) ||
         (m.subMenus || []).some(s => s.toLowerCase().includes(q))
       );
 
@@ -1646,30 +1951,22 @@
     // =========================================================================
     // 9. CRUD BERKAS (UPLOAD / EDIT / HAPUS - KHUSUS ADMIN)
     // =========================================================================
-    function populateSubMenuDropdown(menuId, selectedSub = '') {
-      const menu = appState.menus.find(m => String(m.id) === String(menuId)) || appState.menus[0];
-      const subSelect = document.getElementById('fileSubMenuSelect');
-      const subs = (menu && menu.subMenus && menu.subMenus.length) ? menu.subMenus : ['Umum'];
-      subSelect.innerHTML = subs.map(s =>
-        `<option value="${escapeHtml(s)}" ${s === selectedSub ? 'selected' : ''}>${escapeHtml(s)}</option>`
-      ).join('');
-    }
-
-    document.getElementById('fileMenuSelect').addEventListener('change', (e) => {
-      populateSubMenuDropdown(e.target.value);
+    document.getElementById('fileActualInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      const nameInput = document.getElementById('fileNameInput');
+      if (file && !nameInput.value.trim()) {
+        nameInput.value = file.name;
+      }
     });
 
     function openFileModal(fileId = null, defaultMenuId = null) {
       if (!adminSession) return openModal('loginModal');
 
+      const archiveMenus = appState.menus.filter(m => String(m.id) !== 'MENU-01');
       const menuSelect = document.getElementById('fileMenuSelect');
-      menuSelect.innerHTML = appState.menus.map(m =>
+      menuSelect.innerHTML = archiveMenus.map(m =>
         `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`
       ).join('');
-
-      const jurSelect = document.getElementById('fileJurusanSelect');
-      const jList = appState.settings.jurusan_list || ['Umum', 'DKV', 'ML', 'AKL', 'MPLB', 'PMS', 'LP', 'LPS'];
-      jurSelect.innerHTML = jList.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join('');
 
       document.getElementById('fileForm').reset();
 
@@ -1679,18 +1976,15 @@
         document.getElementById('fileModalTitle').textContent = 'Edit Informasi Berkas';
         document.getElementById('editFileId').value = f.file_id;
         document.getElementById('fileNameInput').value = f.nama_file || '';
-        menuSelect.value = f.menu_id || appState.menus[0].id;
-        populateSubMenuDropdown(menuSelect.value, f.sub_menu || '');
-        jurSelect.value = f.jurusan || 'Umum';
+        menuSelect.value = f.menu_id || (archiveMenus[0] && archiveMenus[0].id) || 'MENU-02';
         document.getElementById('fileDescInput').value = f.keterangan || '';
         document.getElementById('fileExternalUrlInput').value = f.view_url || '';
         document.getElementById('fileUploadInputGroup').classList.add('hidden');
       } else {
         document.getElementById('fileModalTitle').textContent = 'Upload Berkas Baru';
         document.getElementById('editFileId').value = '';
-        const targetMenuId = defaultMenuId || (appState.menus[0] && appState.menus[0].id) || 'MENU-01';
-        menuSelect.value = targetMenuId;
-        populateSubMenuDropdown(targetMenuId, activeSubMenu !== 'Semua' ? activeSubMenu : '');
+        const validDefault = defaultMenuId && String(defaultMenuId) !== 'MENU-01' ? defaultMenuId : (archiveMenus[0] && archiveMenus[0].id) || 'MENU-02';
+        menuSelect.value = validDefault;
         document.getElementById('fileUploadInputGroup').classList.remove('hidden');
       }
 
@@ -1704,8 +1998,8 @@
       const editId = document.getElementById('editFileId').value;
       const nama_file = document.getElementById('fileNameInput').value.trim();
       const menu_id = document.getElementById('fileMenuSelect').value;
-      const sub_menu = document.getElementById('fileSubMenuSelect').value;
-      const jurusan = document.getElementById('fileJurusanSelect').value;
+      const sub_menu = '';
+      const jurusan = 'Umum';
       const keterangan = document.getElementById('fileDescInput').value.trim();
       const externalUrl = document.getElementById('fileExternalUrlInput').value.trim();
       const menuObj = appState.menus.find(m => String(m.id) === String(menu_id));

@@ -124,7 +124,7 @@
           </div>
           <div>
             <h1 id="headerAppName" class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">MALEBBI</h1>
-            <p id="headerSchoolName" class="text-[11px] sm:text-xs text-royal-100 font-medium">UPT SMKN 1 Parepare</p>
+            <p id="headerAppTagline" class="text-[11px] sm:text-xs text-royal-100 font-medium leading-snug">Manajemen Aplikasi Laporan, Evaluasi, Berkas, dan Basis Informasi</p>
           </div>
         </div>
 
@@ -1035,7 +1035,7 @@
     function renderBranding() {
       const s = appState.settings;
       document.getElementById('headerAppName').textContent = s.app_name || 'MALEBBI';
-      document.getElementById('headerSchoolName').textContent = s.school_name || 'UPT SMKN 1 Parepare';
+      document.getElementById('headerAppTagline').textContent = s.app_tagline || 'Manajemen Aplikasi Laporan, Evaluasi, Berkas, dan Basis Informasi';
       document.getElementById('footerAppName').textContent = `${s.app_name || 'MALEBBI'} — Portal Arsip Digital Guru`;
       document.getElementById('footerSchoolName').textContent = s.school_name || 'UPT SMKN 1 Parepare';
       document.getElementById('footerDeveloperName').textContent = `Dikembangkan oleh ${s.developer_name || 'Sukmawati'}`;
